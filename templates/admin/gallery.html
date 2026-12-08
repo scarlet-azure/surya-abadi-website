@@ -1,0 +1,154 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'gallery' %}
+{% block title %}Kelola Foto Galeri{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <p class="text-muted mb-0">Kelola foto portofolio, seret (drag) kartu untuk ubah urutan, atau gunakan aksi massal.</p>
+  <div class="d-flex flex-wrap gap-2">
+    <form action="{{ url_for('admin_gallery_optimize_thumbs') }}" method="post" class="d-inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <button type="submit" class="btn btn-outline-success btn-sm" title="Generate thumbnail 640px untuk semua foto">
+        <i class="bi bi-lightning-charge me-1"></i>Optimasi Semua Thumbnail
+      </button>
+    </form>
+    <a href="{{ url_for('admin_gallery_create') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg me-1"></i>Tambah Foto
+    </a>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-body">
+    {% if not items %}
+      <p class="text-center text-muted py-4">Belum ada foto. <a href="{{ url_for('admin_gallery_create') }}">Upload sekarang</a></p>
+    {% else %}
+      <!-- Bulk Action & Reorder Toolbar -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-3 mb-3 border-bottom">
+        <form id="bulkGalleryForm" action="{{ url_for('admin_gallery_bulk') }}" method="post" class="d-flex flex-wrap align-items-center gap-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <div class="form-check me-2">
+            <input type="checkbox" class="form-check-input" id="selectAllGallery"/>
+            <label class="form-check-label small fw-semibold" for="selectAllGallery">Pilih Semua</label>
+          </div>
+          <select name="bulk_action" id="bulkActionSelect" class="form-select form-select-sm" style="width: auto;">
+            <option value="">-- Aksi Massal --</option>
+            <option value="activate">Aktifkan Terpilih</option>
+            <option value="deactivate">Nonaktifkan Terpilih</option>
+            <option value="set_category">Ubah Kategori Terpilih</option>
+            <option value="delete">Hapus Terpilih</option>
+          </select>
+          <input type="text" name="bulk_category" id="bulkCategoryInput" class="form-control form-control-sm d-none" style="width: 170px;" placeholder="Nama kategori baru..."/>
+          <button type="submit" class="btn btn-sm btn-outline-primary" onclick="return confirmBulkAction()">Terapkan</button>
+        </form>
+
+        <form id="reorderGalleryForm" action="{{ url_for('admin_gallery_reorder') }}" method="post" class="d-none">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <input type="hidden" name="ordered_ids" id="orderedIdsInput"/>
+          <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+            <i class="bi bi-arrows-move me-1"></i>Simpan Urutan Baru
+          </button>
+        </form>
+      </div>
+
+      <div class="gallery-admin-grid" id="sortableGalleryGrid">
+        {% for item in items %}
+        <div class="ga-item" draggable="true" data-id="{{ item.id }}" style="cursor: grab;">
+          {% set img_url = gallery_view_url(item.image_path) %}
+          {% set crop = parse_crop_coords(item.crop_data) %}
+          <div class="ga-img" style="overflow: hidden; position: relative; width: 100%; aspect-ratio: 4 / 3; background-color: #f8f9fa;">
+            <div style="position: absolute; top: 8px; left: 8px; z-index: 5; background: rgba(255,255,255,.92); border-radius: 6px; padding: 2px 6px;">
+              <input type="checkbox" class="form-check-input bulk-item-cb" name="item_ids[]" value="{{ item.id }}" form="bulkGalleryForm" aria-label="Pilih {{ item.title }}"/>
+            </div>
+            {% if crop %}
+              <div style="width: calc(100% * (100 / {{ crop.w }}));
+                          height: calc(100% * (100 / {{ crop.h }}));
+                          position: absolute;
+                          top: calc(-1% * {{ crop.y }} * (100 / {{ crop.h }}));
+                          left: calc(-1% * {{ crop.x }} * (100 / {{ crop.w }}));">
+                <img src="{{ img_url }}?size=thumb" alt="{{ item.title }}" loading="lazy"
+                     style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+              </div>
+            {% else %}
+              <img src="{{ img_url }}?size=thumb" alt="{{ item.title }}" loading="lazy"
+                   style="width: 100%; height: 100%; object-fit: cover; display: block;"/>
+            {% endif %}
+          </div>
+
+          <div class="ga-info">
+            <div class="ga-title" title="{{ item.title }}">{{ item.title }}</div>
+            {% if item.category %}<span class="badge bg-light text-dark">{{ item.category }}</span>{% endif %}
+            {% if item.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}
+          </div>
+
+          <div class="ga-actions">
+            <a href="{{ url_for('admin_gallery_edit', id=item.id) }}" class="btn btn-sm btn-outline-primary" aria-label="Edit foto {{ item.title }}" title="Edit">
+              <i class="bi bi-pencil"></i>
+            </a>
+            <form action="{{ url_for('admin_gallery_delete', id=item.id) }}" method="post" onsubmit="return confirm('Hapus foto ini?')" style="display: inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+              <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus foto {{ item.title }}" title="Hapus">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const selectAll = document.getElementById('selectAllGallery');
+  if (selectAll) {
+    selectAll.addEventListener('change', function() {
+      document.querySelectorAll('.bulk-item-cb').forEach(cb => { cb.checked = this.checked; });
+    });
+  }
+  const bulkSelect = document.getElementById('bulkActionSelect');
+  const bulkCat = document.getElementById('bulkCategoryInput');
+  if (bulkSelect && bulkCat) {
+    bulkSelect.addEventListener('change', function() {
+      bulkCat.classList.toggle('d-none', this.value !== 'set_category');
+    });
+  }
+  function confirmBulkAction() {
+    const act = bulkSelect ? bulkSelect.value : '';
+    if (!act) return false;
+    if (act === 'delete') return confirm('Yakin ingin menghapus semua foto terpilih secara permanen?');
+    return true;
+  }
+
+  // HTML5 Drag & Drop Reorder
+  const grid = document.getElementById('sortableGalleryGrid');
+  const reorderForm = document.getElementById('reorderGalleryForm');
+  const orderedInput = document.getElementById('orderedIdsInput');
+  if (grid && reorderForm && orderedInput) {
+    let dragged = null;
+    grid.addEventListener('dragstart', e => {
+      const card = e.target.closest('.ga-item');
+      if (!card) return;
+      dragged = card;
+      card.style.opacity = '0.5';
+    });
+    grid.addEventListener('dragend', () => {
+      if (dragged) dragged.style.opacity = '1';
+      dragged = null;
+    });
+    grid.addEventListener('dragover', e => {
+      e.preventDefault();
+      const target = e.target.closest('.ga-item');
+      if (!target || !dragged || target === dragged) return;
+      const rect = target.getBoundingClientRect();
+      const after = (e.clientX - rect.left) > (rect.width / 2);
+      grid.insertBefore(dragged, after ? target.nextSibling : target);
+      const ids = Array.from(grid.querySelectorAll('.ga-item')).map(el => el.dataset.id);
+      orderedInput.value = ids.join(',');
+      reorderForm.classList.remove('d-none');
+    });
+  }
+</script>
+{% endblock %}

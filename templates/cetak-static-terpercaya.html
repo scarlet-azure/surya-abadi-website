@@ -1,0 +1,388 @@
+{% extends 'landing_layout.html' %}
+{% set canon = request.url_root.rstrip('/') ~ '/cetak-static-terpercaya' %}
+
+{% block head %}
+<title>Cetak Stiker Statis (Static Cling) Jakarta Barat | Surya Abadi Printing</title>
+<meta name="description" content="Jasa cetak stiker statis (static cling) profesional di Jakarta Barat. Tanpa lem, tidak merusak kaca, bahan vinyl premium. Cocok untuk stiker mobil & toko. Hubungi kami sejak 1987."/>
+<meta name="keywords" content="cetak stiker statis, static cling sticker jakarta, cetak stiker kaca tanpa lem, cetak stiker mobil custom, sablon vinyl static, percetakan jakarta barat, surya abadi printing"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="{{ canon }}"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Cetak Stiker Statis (Static Cling) Terpercaya | Surya Abadi"/>
+<meta property="og:description" content="Solusi cetak stiker kaca tanpa bekas lem (static cling) untuk kebutuhan otomotif, toko, dan promosi bisnis Anda."/>
+<meta property="og:url" content="{{ canon }}"/>
+<meta property="og:site_name" content="{{ s.company_name if s else 'Surya Abadi Printing' }}"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Cetak Stiker Statis Terpercaya | Surya Abadi Printing"/>
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-951813749"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'AW-951813749');
+</script>
+
+<script>
+// Fungsi Khusus Tracking Klik WhatsApp
+function gtag_report_wa(url) {
+  if (typeof gtag === 'function') {
+    gtag('event', 'conversion', {
+        'send_to': 'AW-951813749/WhpaCPjX9bwcEPWM7sUD'
+    });
+  }
+  return true;
+}
+
+// Fungsi Khusus Tracking Klik Telepon (Menggunakan Callback)
+function gtag_report_tel(url) {
+  var callback = function () {
+    if (typeof(url) != 'undefined') {
+      window.location = url;
+    }
+  };
+  if (typeof gtag === 'function') {
+    gtag('event', 'conversion', {
+        'send_to': 'AW-951813749/GL7bCN3xi90ZEPWM7sUD',
+        'event_callback': callback
+    });
+    return false;
+  }
+  return true;
+}
+</script>
+
+{% endblock %}
+
+{% block body %}
+{% set lp_wa = s.whatsapp if s and s.whatsapp else '62811181349' %}
+{% set lp_tel = phone_href(s.phone1) if s and s.phone1 else '0811181349' %}
+<div class="bg-gray-50 text-gray-800 font-sans">
+
+    <div class="bg-blue-950 bg-gradient-surya text-white text-xs md:text-sm py-2 px-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <span class="font-medium flex items-center gap-1">
+                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> Buka Hari Ini (08:00 - 17:00)
+            </span>
+            <div class="flex gap-4">
+                <a href="tel:{{ lp_tel }}" onclick="return gtag_report_tel(this.href);" class="hover:underline flex items-center gap-1 text-white">
+                    <i class="fa-solid fa-phone"></i> Hubungi Kami
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <main id="main-content">
+    <header class="bg-white border-b border-gray-100 py-12 px-4 md:py-20">
+        <div class="max-w-4xl mx-auto text-center">
+            <span class="text-blue-700 font-bold text-xs md:text-sm tracking-wider uppercase bg-blue-50 px-3 py-1 rounded-full">Spesialis Stiker Kaca Tanpa Lem</span>
+            <h1 class="text-3xl md:text-5xl font-extrabold text-gray-950 leading-tight mt-4 mb-4">
+                Percetakan Stiker <span class="text-blue-600"><br class="hidden md:block">Vinyl Statis/Static Cling</span> Premium &amp; Presisi
+            </h1>
+            
+            <p class="text-base md:text-xl text-gray-600 max-w-2xl mx-auto mb-8">
+                Cetak stiker vinyl khusus yang menempel kuat di permukaan kaca tanpa meninggalkan bekas lem sama sekali. Sangat cocok untuk stiker kaca helm, service mobil, stiker gedung, dan branding toko.
+            </p>
+
+            <div id="kontak" class="flex flex-col sm:flex-row justify-center gap-4 max-w-md mx-auto">
+                <a href="https://wa.me/{{ lp_wa }}?text=Halo%20Surya%20Abadi%20Printing%2C%20saya%20mau%20tanya%20dan%20order%20Cetak%20Stiker%20Static" 
+                    onclick="gtag_report_wa(this.href); return true;"
+                    target="_blank" rel="noopener noreferrer"
+                    class="flex items-center justify-center gap-3 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5"
+                    style="background-color: #15803D;">
+                     <i class="fa-brands fa-whatsapp text-2xl"></i>
+                     <span>Tanya Harga via WhatsApp</span>
+                </a>
+
+                <a href="tel:{{ lp_tel }}" 
+                    onclick="return gtag_report_tel(this.href);"
+                    class="flex items-center justify-center gap-3 bg-blue-800 hover:bg-blue-900 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5">
+                     <i class="fa-solid fa-phone"></i>
+                     <span>Telepon Sekarang</span>
+                </a>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-6 mt-8 text-sm text-gray-500 font-medium">
+                <span><i class="fa-solid fa-circle-check text-green-500 mr-1"></i> Bahan Vinyl Static Berkualitas</span>
+                <span><i class="fa-solid fa-circle-check text-green-500 mr-1"></i> Proses Cetak dan Cutting Terbaik</span>
+                <span><i class="fa-solid fa-circle-check text-green-500 mr-1"></i> Berpengalaman Sejak 1987</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="py-16 px-4 max-w-6xl mx-auto" id="spesialisasi">
+        <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-2">Mengapa Memilih Stiker Static Kami?</h2>
+        <p class="text-gray-500 text-center mb-10">Kelebihan material static cling untuk kebutuhan branding profesional Anda</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4 text-xl">
+                    <i class="fa-solid fa-eraser"></i>
+                </div>
+                <h3 class="font-bold text-lg text-gray-900 mb-2">100% Bebas Bekas Lem</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">Menggunakan gaya statis untuk menempel pada kaca. Bebas ribet membersihkan sisa lem saat stiker dilepas atau diganti baru.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4 text-xl">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </div>
+                <h3 class="font-bold text-lg text-gray-900 mb-2">Dipasang Berulang Kali</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">Salah posisi saat menempel? Cukup lepas dan tempel kembali. Sangat fleksibel dan tidak akan kusut atau merusak permukaan.</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4 text-xl">
+                    <i class="fa-solid fa-droplet-slash"></i>
+                </div>
+                <h3 class="font-bold text-lg text-gray-900 mb-2">Tahan Air & Sinar UV</h3>
+                <p class="text-sm text-gray-600 leading-relaxed">Diproduksi dengan proses cetak berkualitas tinggi yang membuat warna tetap tajam, tidak pudar terkena matahari, dan tahan air.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-white py-16 px-4">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-10">Sangat Cocok Untuk Berbagai Kebutuhan:</h2><br/>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div class="p-4 border border-gray-100 rounded-xl bg-gray-50">
+                    <i class="fa-solid fa-motorcycle text-3xl text-blue-600 mb-2"></i>
+                    <p class="font-semibold text-gray-800 text-sm md:text-base">Stiker Kaca Helm & Komunitas Motor</p>
+                </div>
+                <div class="p-4 border border-gray-100 rounded-xl bg-gray-50">
+                    <i class="fa-solid fa-car text-3xl text-blue-600 mb-2"></i>
+                    <p class="font-semibold text-gray-800 text-sm md:text-base">Stiker Service atau Ganti Oli Berkala</p>
+                </div>
+                <div class="p-4 border border-gray-100 rounded-xl bg-gray-50">
+                    <i class="fa-solid fa-store text-3xl text-blue-600 mb-2"></i>
+                    <p class="font-semibold text-gray-800 text-sm md:text-base">Branding Kaca Toko, Cafe, dan Etalase</p>
+                </div>
+                <div class="p-4 border border-gray-100 rounded-xl bg-gray-50">
+                    <i class="fa-solid fa-building text-3xl text-blue-600 mb-2"></i>
+                    <p class="font-semibold text-gray-800 text-sm md:text-base">Stiker Akses Parkir Apartemen dan Gedung</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-blue-50 py-16 px-4">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl font-bold text-center text-gray-900 mb-10">Cetak Mudah Tanpa Ribet, Cukup 3 Langkah</h2><br />
+            <div class="grid md:grid-cols-3 gap-8 text-center relative">
+                <div>
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">1</div>
+                    <h3 class="font-bold text-gray-900 mb-1">Kirim Desain Stiker</h3>
+                    <p class="text-sm text-gray-600">Kirim file siap cetak Anda (PDF, CDR, Ai, PNG) via WhatsApp atau diskusikan konsep desain dan ukuran stiker Anda.</p>
+                </div>
+                <div>
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">2</div>
+                    <h3 class="font-bold text-gray-900 mb-1">Kalkulasi & Approval</h3>
+                    <p class="text-sm text-gray-600">Tim kami akan memastikan kesiapan desain cetak dan memberikan penawaran harga terbaik untuk desain dan jumlah cetak Anda.</p>
+                </div>
+                <div>
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">3</div>
+                    <h3 class="font-bold text-gray-900 mb-1">Approval & Produksi</h3>
+                    <p class="text-sm text-gray-600">Pesanan diproses menggunakan material static cling pilihan, dicutting dengan presisi, dan siap dikirim ke lokasi Anda.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="call-to-action" class="py-16 px-4 max-w-4xl mx-auto">
+        <div class="bg-gradient-surya text-white rounded-2xl p-8 md:p-12 shadow-xl flex flex-col md:flex-row gap-8 items-center">
+            <div class="flex-1">
+                <span class="text-blue-400 font-bold text-sm tracking-wider uppercase">Surya Abadi Printing</span>
+                <h2 class="text-2xl md:text-3xl font-bold mt-2 mb-4">Butuh Cetak Stiker Static Urgent atau Jumlah Besar?</h2>
+                <p class="text-gray-300 text-sm md:text-base leading-relaxed">
+                    Dapatkan slot produksi prioritas dan harga khusus untuk pemesanan korporat, manufaktur, atau partai besar. Hubungi tim admin kami sekarang untuk respons instan.
+                </p>
+            </div>
+            <div class="w-full md:w-auto flex flex-col gap-3">
+                <a href="https://wa.me/{{ lp_wa }}?text=Halo%20Surya%20Abadi%20Printing%2C%20saya%20ingin%20minta%20penawaran%20harga%20stiker%20static" 
+                    onclick="gtag_report_wa(this.href); return true;"
+                    target="_blank" rel="noopener noreferrer"
+                    class="text-white font-bold px-6 py-3 rounded-lg text-center shadow-md flex items-center justify-center gap-2" 
+                    style="background-color: #15803D;">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Minta Penawaran via WhatsApp
+                </a>
+                <a href="tel:{{ lp_tel }}" 
+                    onclick="return gtag_report_tel(this.href);"
+                    class="bg-white hover:bg-gray-100 text-gray-900 font-bold px-6 py-3 rounded-lg text-center shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-phone text-blue-600"></i> Hubungi Lewat Telepon
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {% if clients %}
+    <section id="klien" class="py-16 bg-white overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-10">
+          <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mt-3 mb-2">Dipercaya Oleh Berbagai Klien</h2>
+          <p class="text-xs text-gray-600 md:hidden"><i class="fa-solid fa-hand-pointer animate-pulse mr-1"></i> Bisa digeser kanan-kiri</p>
+        </div>
+        
+        <div id="slider-klien" class="w-full overflow-x-auto hide-scrollbar grid grid-flow-col auto-cols-max gap-4 py-4 cursor-grab active:cursor-grabbing [mask-image:_linear-gradient(to_right,transparent_0,_black_10%,_black_90%,transparent_100%)]" style="-webkit-overflow-scrolling: touch; touch-action: pan-y;">
+          
+          <div id="wrapper-klien" class="flex gap-4">
+            {% for c in clients %}
+            <div class="w-48 md:w-56 bg-white p-4 rounded-xl border border-gray-100 flex items-center justify-center h-20 shadow-xs shrink-0 select-none" title="{{ c.name }}">
+              {% if c.image_path %}
+              <img src="{{ c.image_path }}" alt="{{ c.name }}" class="max-h-12 object-contain pointer-events-none" loading="lazy"/>
+              {% else %}
+              <div class="text-xs font-bold text-gray-500 uppercase tracking-wider text-center px-2 line-clamp-2">{{ c.name }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+
+            {% for c in clients %}
+            <div class="w-48 md:w-56 bg-white p-4 rounded-xl border border-gray-100 flex items-center justify-center h-20 shadow-xs shrink-0 select-none" aria-hidden="true" title="{{ c.name }}">
+              {% if c.image_path %}
+              <img src="{{ c.image_path }}" alt="{{ c.name }}" class="max-h-12 object-contain pointer-events-none" loading="lazy"/>
+              {% else %}
+              <div class="text-xs font-bold text-gray-500 uppercase tracking-wider text-center px-2 line-clamp-2">{{ c.name }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+
+        </div>
+        
+      </div>
+    </section>
+    {% endif %}
+  
+    </main>
+
+    <footer class="bg-blue-900 py-4 px-4 border-t border-gray-200 text-center text-xs text-gray-100">
+        <p class="mt-1">{{ s.footer_copyright if s and s.footer_copyright else '© ' ~ current_year ~ ' Surya Abadi Printing. All Rights Reserved.' }}</p>
+        <p class="mt-1 mb-1">{{ s.address if s and s.address else 'Duri Selatan 8 No.9 RT/RW 10/06, Kel. Duri Selatan, Kec. Tambora, Jakarta Barat 11270' }}</p>
+    </footer>
+
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2 flex gap-2 z-50 shadow-2xl">
+        <a href="tel:{{ lp_tel }}" 
+            onclick="return gtag_report_tel(this.href);"
+            class="flex-1 bg-blue-700 text-white font-bold py-3 px-4 rounded-xl text-center text-sm flex items-center justify-center gap-2 shadow-md">
+            <i class="fa-solid fa-phone"></i> Telepon
+        </a>
+        <a href="https://wa.me/{{ lp_wa }}?text=Halo%20Surya%20Abadi%20Printing%2C%20saya%20mau%20tanya%20soal%20cetak%20stiker%20static" 
+            onclick="gtag_report_wa(this.href); return true;"
+            target="_blank" rel="noopener noreferrer"
+            class="flex-1 text-white font-bold py-3 px-4 rounded-xl text-center text-sm flex items-center justify-center gap-2 shadow-md" 
+            style="background-color: #15803D;">
+            <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
+        </a>
+    </div>
+    <div class="h-16 md:hidden"></div>
+</div>
+
+<script>
+(function() {
+  const sliderContainer = document.getElementById('slider-klien');
+  const trackWrapper = document.getElementById('wrapper-klien');
+  if (!sliderContainer || !trackWrapper) return;
+
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let currentX = 0;
+  let targetX = 0;
+  let startX = 0;
+  let isDragging = false;
+  let isHovering = false;
+  let animationId = null;
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let isHorizontalSwipe = false;
+
+  const speedPerSecond = prefersReducedMotion ? 0 : 50;
+  let lastTime = performance.now();
+
+  const getHalfWidth = () => trackWrapper.scrollWidth / 2;
+
+  function render(currentTime) {
+    animationId = requestAnimationFrame(render);
+    let deltaTime = (currentTime - lastTime) / 1000;
+    lastTime = currentTime;
+    if (deltaTime > 0.1) deltaTime = 0.1;
+
+    const halfWidth = getHalfWidth();
+    if (halfWidth <= 0) return;
+
+    if (!isDragging && !isHovering && speedPerSecond > 0) {
+      targetX -= speedPerSecond * deltaTime;
+    }
+
+    currentX += (targetX - currentX);
+
+    if (currentX <= -halfWidth) {
+      currentX += halfWidth;
+      targetX += halfWidth;
+      if (isDragging) startX -= halfWidth;
+    } else if (currentX > 0) {
+      currentX -= halfWidth;
+      targetX -= halfWidth;
+      if (isDragging) startX += halfWidth;
+    }
+
+    trackWrapper.style.transform = `translate3d(${currentX}px, 0px, 0px)`;
+  }
+
+  requestAnimationFrame((time) => {
+    lastTime = time;
+    animationId = requestAnimationFrame(render);
+  });
+
+  sliderContainer.addEventListener('mouseenter', () => { isHovering = true; });
+  sliderContainer.addEventListener('mouseleave', () => {
+    isHovering = false;
+    if (isDragging) dragEnd();
+  });
+
+  const dragStart = (e) => {
+    isDragging = true;
+    isHorizontalSwipe = false;
+    sliderContainer.classList.replace('cursor-grab', 'cursor-grabbing');
+    const pageX = e.pageX || (e.touches && e.touches[0] ? e.touches[0].pageX : 0);
+    startX = pageX - targetX;
+    if (e.touches && e.touches[0]) {
+      touchStartX = e.touches[0].pageX;
+      touchStartY = e.touches[0].pageY;
+    }
+  };
+
+  const dragMove = (e) => {
+    if (!isDragging) return;
+    const pageX = e.pageX || (e.touches && e.touches[0] ? e.touches[0].pageX : startX);
+    if (e.touches && e.touches[0]) {
+      const deltaX = Math.abs(e.touches[0].pageX - touchStartX);
+      const deltaY = Math.abs(e.touches[0].pageY - touchStartY);
+      if (!isHorizontalSwipe && deltaX > 5 && deltaX > deltaY) {
+        isHorizontalSwipe = true;
+      }
+      if (isHorizontalSwipe) {
+        if (e.cancelable) e.preventDefault();
+      } else {
+        isDragging = false;
+        return;
+      }
+    } else {
+      e.preventDefault();
+    }
+    targetX = pageX - startX;
+  };
+
+  const dragEnd = () => {
+    isDragging = false;
+    isHorizontalSwipe = false;
+    sliderContainer.classList.replace('cursor-grabbing', 'cursor-grab');
+  };
+
+  sliderContainer.addEventListener('mousedown', dragStart);
+  sliderContainer.addEventListener('touchstart', dragStart, { passive: false });
+  window.addEventListener('mousemove', dragMove);
+  window.addEventListener('touchmove', dragMove, { passive: false });
+  window.addEventListener('mouseup', dragEnd);
+  window.addEventListener('touchend', dragEnd);
+})();
+</script>
+
+{% endblock %}

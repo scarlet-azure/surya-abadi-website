@@ -1,0 +1,31 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+instance/.secret_key
+
+# Database & Protected Uploads
+instance/*.db
+instance/*.db-wal
+instance/*.db-shm
+protected/
+backups/
+
+# Virtual Environments & Python caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Logs & Runtime / Server Dumps
+*.log
+nohup.out
+jkl
+tmp/
+.cache/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,57 @@
+<!-- ===== FOOTER ===== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="row g-5 mb-4">
+      <div class="col-lg-4">
+        <div class="footer-brand d-flex align-items-center gap-2 mb-3">
+          {% if s and s.logo_path %}
+          <img src="{{ s.logo_path }}" alt="{{ s.company_name }}" height="38"/>
+          {% else %}
+          <i class="bi bi-printer-fill text-white fs-4"></i>
+          {% endif %}
+          <div><div class="ft-brand-name">SURYA ABADI</div><div class="ft-brand-sub">PRINTING</div></div>
+        </div>
+        {% if s and s.footer_desc %}<p class="ft-desc">{{ s.footer_desc }}</p>{% endif %}
+        <div class="ft-social">
+          {% if s and s.facebook_url %}<a href="{{ s.facebook_url }}" target="_blank" rel="noopener noreferrer" class="soc-icon" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if s and s.instagram_url %}<a href="{{ s.instagram_url }}" target="_blank" rel="noopener noreferrer" class="soc-icon" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+          {% if s and s.whatsapp %}<a href="https://wa.me/{{ s.whatsapp }}" target="_blank" rel="noopener noreferrer" class="soc-icon" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+          {% if s and (s.email1 or s.email2) %}<a href="mailto:{{ s.email1 or s.email2 }}" class="soc-icon" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>{% endif %}
+        </div>
+      </div>
+      <div class="col-lg-4 col-sm-6">
+        <h2 class="ft-heading">Layanan Kami</h2>
+        <ul class="ft-links">
+          <li><a href="/layanan">Sablon Vinyl Static &amp; Sticker</a></li>
+          <li><a href="/layanan">Digital Printing</a></li>
+          <li><a href="/layanan">Offset Printing</a></li>
+          <li><a href="/layanan">Brosur &amp; Flyer</a></li>
+          <li><a href="/layanan">Banner &amp; Media Promosi</a></li>
+          <li><a href="/layanan">Kemasan &amp; Packaging</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-sm-6">
+        <h2 class="ft-heading">Kontak</h2>
+        <ul class="ft-contact">
+          {% if s and s.phone1 %}<li><i class="bi bi-telephone-fill"></i> <span><a href="tel:{{ phone_href(s.phone1) }}" class="ft-contact-link">{{ s.phone1 }}</a>{% if s.phone2 %} | <a href="tel:{{ phone_href(s.phone2) }}" class="ft-contact-link">{{ s.phone2 }}</a>{% endif %}</span></li>{% endif %}
+          {% if s and s.address %}<li><i class="bi bi-geo-alt-fill"></i> {{ s.address }}</li>{% endif %}
+          {% if s and s.email1 %}<li><i class="bi bi-envelope-fill"></i> <a href="mailto:{{ s.email1 }}" class="ft-contact-link">{{ s.email1 }}</a></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="ft-bottom">
+      <p>{{ s.footer_copyright if s and s.footer_copyright else '© ' ~ current_year ~ ' Surya Abadi Printing. All Rights Reserved.' }}</p>
+      <p class="ft-area">Melayani wilayah Jakarta Barat, Jakarta Pusat, Bekasi, Tangerang &amp; Jabodetabek</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Floating WA & Back to Top -->
+{% if s and s.whatsapp %}
+<a href="https://wa.me/{{ s.whatsapp }}?text=Halo%20Surya%20Abadi%2C%20saya%20ingin%20konsultasi%20percetakan"
+   class="wa-float" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp Surya Abadi Printing">
+  <i class="bi bi-whatsapp"></i>
+  <span class="wa-tip">Chat WhatsApp</span>
+</a>
+{% endif %}
+<button class="back-top" id="backTop" aria-label="Kembali ke atas"><i class="bi bi-chevron-up"></i></button>

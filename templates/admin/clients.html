@@ -1,0 +1,38 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'clients' %}
+{% block title %}Kelola Klien{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0">Kelola logo dan nama klien yang ditampilkan di website.</p>
+  <a href="/admin/clients/create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Klien</a>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover admin-table mb-0">
+        <thead><tr><th>#</th><th>Logo</th><th>Nama Klien</th><th>Status</th><th>Urutan</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% if not clients %}<tr><td colspan="6" class="text-center text-muted py-4">Belum ada klien.</td></tr>{% endif %}
+          {% for c in clients %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{% if c.image_path %}<img src="{{ c.image_path }}" class="tbl-thumb" alt="{{ c.name }}"/>{% else %}<div class="tbl-thumb-ph small">{{ c.name[:2]|upper }}</div>{% endif %}</td>
+            <td><strong>{{ c.name }}</strong>{% if c.website_url %}<br/><a href="{{ c.website_url }}" target="_blank" rel="noopener noreferrer" class="small text-muted">{{ c.website_url }}</a>{% endif %}</td>
+            <td>{% if c.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td>
+            <td>{{ c.sort_order }}</td>
+            <td><div class="d-flex gap-2">
+              <a href="/admin/clients/edit/{{ c.id }}" class="btn btn-sm btn-outline-primary" aria-label="Edit klien {{ c.name }}" title="Edit"><i class="bi bi-pencil"></i></a>
+              <form action="/admin/clients/delete/{{ c.id }}" method="post" onsubmit="return confirm('Hapus klien ini?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus klien {{ c.name }}" title="Hapus"><i class="bi bi-trash"></i></button>
+              </form>
+            </div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

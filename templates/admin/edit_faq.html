@@ -1,0 +1,31 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'faqs' %}
+{% set is_edit = faq is not none %}
+{% block title %}{{ 'Edit FAQ' if is_edit else 'Tambah FAQ' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3"><a href="{{ url_for('admin_faqs') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
+<div class="admin-card" style="max-width: 680px;">
+  <div class="admin-card-body">
+    <form action="{{ url_for('admin_faq_edit', id=faq.id) if is_edit else url_for('admin_faq_create') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="mb-3">
+        <label for="faqQ" class="form-label">Pertanyaan <span class="text-danger">*</span></label>
+        <input type="text" id="faqQ" name="question" class="form-control" value="{{ faq.question if is_edit else '' }}" required maxlength="300"/>
+      </div>
+      <div class="mb-3">
+        <label for="faqA" class="form-label">Jawaban <span class="text-danger">*</span></label>
+        <textarea id="faqA" name="answer" class="form-control" rows="4" required maxlength="3000">{{ faq.answer if is_edit else '' }}</textarea>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label for="faqOrd" class="form-label">Urutan</label><input type="number" id="faqOrd" name="sort_order" class="form-control" value="{{ faq.sort_order if is_edit else 0 }}" min="0"/></div>
+        <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input type="checkbox" name="is_active" class="form-check-input" id="faqActive" {{ 'checked' if not is_edit or faq.is_active }}/><label class="form-check-label" for="faqActive">Aktif</label></div></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>Simpan</button>
+        <a href="{{ url_for('admin_faqs') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

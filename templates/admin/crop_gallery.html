@@ -1,0 +1,164 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'gallery' %}
+{% block title %}Atur Tampilan Foto Galeri{% endblock %}
+
+{% block content %}
+<style>
+  .work-wrapper {
+    background-color: #1a1a1a;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+  }
+  .crop-container {
+    width: 100%;
+    max-height: 500px;
+    height: 500px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+  }
+  #image-to-crop {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    display: block;
+  }
+  .cropper-container {
+    max-height: 500px !important;
+    width: 100% !important;
+  }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+
+<div class="mb-3">
+  <a href="{{ url_for('admin_gallery') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Batal & Kembali
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card admin-card">
+      <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0">Atur Fokus Frame Gambar Utama</h5>
+        <small class="text-muted">Tentukan area fokus gambar. File asli tidak akan dipotong secara permanen.</small>
+      </div>
+      <div class="card-body">
+        
+        <div class="work-wrapper">
+          <div class="crop-container">
+            <img id="image-to-crop" src="{{ gallery_view_url(item.image_path) }}" alt="Target Focus">
+          </div>
+        </div>
+        
+        <form id="crop-form" action="{{ url_for('admin_gallery_crop', id=item.id) }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <input type="hidden" name="crop_coords" id="crop-coords-input" required>
+          
+          <div class="d-flex gap-2 justify-content-end">
+            <a href="{{ url_for('admin_gallery') }}" class="btn btn-outline-secondary px-4">Batal</a>
+            <button type="button" id="btn-save-crop" class="btn btn-success px-4">
+              <i class="bi bi-check2-circle me-2"></i>Simpan Fokus Tampilan
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    let cropper = null;
+    const imageToCrop = document.getElementById('image-to-crop');
+    const btnSaveCrop = document.getElementById('btn-save-crop');
+    const cropForm = document.getElementById('crop-form');
+    const cropCoordsInput = document.getElementById('crop-coords-input');
+
+    function startCropper() {
+      if (cropper) cropper.destroy();
+
+      // Mencegah bug dimensi 0 jika format gambar .webp dari server membutuhkan loading render awal
+      if (imageToCrop.naturalWidth === 0) {
+        setTimeout(startCropper, 50);
+        return;
+      }
+
+      cropper = new Cropper(imageToCrop, {
+        aspectRatio: 4 / 3,      // Mengunci rasio box penyeleksi murni ke 4:3 sesuai layout publik
+        viewMode: 1,             
+        dragMode: 'move',        
+        autoCropArea: 0.9,       
+        responsive: true,
+        restore: false,
+        ready: function() {
+          // JIKA ADA KOORDINAT LAMA DI DATABASE: Gambar ulang area seleksinya
+          {% set saved_crop = parse_crop_coords(item.crop_data) %}
+          {% if saved_crop %}
+            const savedCrop = {{ saved_crop|tojson }};
+            const originalWidth = imageToCrop.naturalWidth;
+            const originalHeight = imageToCrop.naturalHeight;
+            const savedDataInPx = {
+              x: (savedCrop.x / 100) * originalWidth,
+              y: (savedCrop.y / 100) * originalHeight,
+              width: (savedCrop.w / 100) * originalWidth,
+              height: (savedCrop.h / 100) * originalHeight
+            };
+            setTimeout(() => {
+              cropper.setData(savedDataInPx);
+            }, 100);
+          {% endif %}
+        }
+      });
+    }
+
+    // Jalankan inisialisasi cropper secara aman berdasarkan status render elemen img
+    if (imageToCrop.complete) { 
+      startCropper(); 
+    } else { 
+      imageToCrop.onload = startCropper; 
+    }
+
+    // Aksi tombol simpan fokus tampilan diklik
+    if (btnSaveCrop) {
+      btnSaveCrop.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!cropper) return;
+
+        // FIXED LOGIC: Ambil data berbasis resolusi murni gambar (Bukan visual layout layar monitor admin)
+        const data = cropper.getData();
+        const originalWidth = imageToCrop.naturalWidth;
+        const originalHeight = imageToCrop.naturalHeight;
+
+        // Hitung persentase murni agar dinamis saat dipasang di CSS grid publik
+        const pctX = (data.x / originalWidth) * 100;
+        const pctY = (data.y / originalHeight) * 100;
+        const pctW = (data.width / originalWidth) * 100;
+        const pctH = (data.height / originalHeight) * 100;
+
+        // Batasi range nilai aman (0 sampai 100%)
+        const safeX = Math.min(Math.max(0, pctX), 100);
+        const safeY = Math.min(Math.max(0, pctY), 100);
+        const safeW = Math.min(Math.max(0, pctW), 100);
+        const safeH = Math.min(Math.max(0, pctH), 100);
+
+        // Masukkan data string terformat ke input form tersembunyi
+        cropCoordsInput.value = `${safeX},${safeY},${safeW},${safeH}`;
+        
+        // Ubah status tombol menjadi efek loading spinner agar interaktif
+        this.disabled = true;
+        this.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Menyimpan Fokus...`;
+        
+        // Kirim data koordinat baru ke Flask backend
+        cropForm.submit();
+      });
+    }
+  });
+</script>
+{% endblock %}

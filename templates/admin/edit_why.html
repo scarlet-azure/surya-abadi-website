@@ -1,0 +1,44 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'why' %}
+{% set is_edit = w is not none %}
+{% block title %}{{ 'Edit Poin' if is_edit else 'Tambah Poin Keunggulan' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3"><a href="/admin/why" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
+<div class="admin-card" style="max-width:600px;">
+  <div class="admin-card-body">
+    <form action="{{ '/admin/why/edit/' ~ w.id if is_edit else '/admin/why/create' }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="mb-3">
+        <label class="form-label">Icon Bootstrap <span class="text-danger">*</span></label>
+        <input type="text" name="icon" class="form-control" value="{{ w.icon if is_edit else 'bi-check-circle-fill' }}" required placeholder="bi-check-circle-fill"/>
+        <small class="text-muted">Lihat ikon di <a href="https://icons.getbootstrap.com" target="_blank" rel="noopener noreferrer">icons.getbootstrap.com</a></small>
+        <div class="mt-1"><i id="iconPreview" class="bi {{ w.icon if is_edit else 'bi-check-circle-fill' }} fs-3 text-primary"></i></div>
+      </div>
+      <div class="mb-3"><label class="form-label">Judul <span class="text-danger">*</span></label>
+        <input type="text" name="title" class="form-control" value="{{ w.title if is_edit else '' }}" required/></div>
+      <div class="mb-3"><label class="form-label">Deskripsi</label>
+        <textarea name="description" class="form-control" rows="3">{{ w.description if is_edit else '' }}</textarea></div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label class="form-label">Urutan</label><input type="number" name="sort_order" class="form-control" value="{{ w.sort_order if is_edit else 0 }}" min="0"/></div>
+        <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input type="checkbox" name="is_active" class="form-check-input" id="isActive" {{ 'checked' if not is_edit or w.is_active }}/><label class="form-check-label" for="isActive">Aktif</label></div></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>{{ 'Simpan Perubahan' if is_edit else 'Tambah Poin' }}</button>
+        <a href="/admin/why" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const iconInput = document.querySelector('input[name="icon"]');
+  const iconPreview = document.getElementById('iconPreview');
+  iconInput.addEventListener('input', function() {
+    const clean = this.value.trim().replace(/[^a-z0-9-]/gi, '');
+    iconPreview.className = 'bi ' + (clean.startsWith('bi-') ? clean : 'bi-check-circle-fill') + ' fs-3 text-primary';
+  });
+</script>
+{% endblock %}

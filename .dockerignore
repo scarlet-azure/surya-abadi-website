@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+instance/
+protected/
+static/uploads/
+tests/
+tmp/
+.cache/
+.git/
+*.log
+nohup.out
+jkl
+.DS_Store

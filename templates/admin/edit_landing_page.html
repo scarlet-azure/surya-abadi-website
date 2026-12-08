@@ -1,0 +1,103 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'landing-pages' %}
+{% set is_edit = lp is not none %}
+{% block title %}{{ 'Edit Landing Page' if is_edit else 'Buat Landing Page Baru' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{{ url_for('admin_landing_pages') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Kembali
+  </a>
+</div>
+
+<div class="admin-card" style="max-width: 820px;">
+  <div class="admin-card-body">
+    <form action="{{ url_for('admin_landing_page_edit', id=lp.id) if is_edit else url_for('admin_landing_page_create') }}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+      <div class="row g-3">
+        <div class="col-md-7">
+          <label for="lpTitle" class="form-label">Judul Halaman (SEO Title) <span class="text-danger">*</span></label>
+          <input type="text" id="lpTitle" name="title" class="form-control" value="{{ lp.title if is_edit else '' }}" required placeholder="Contoh: Jasa Cetak Packaging Mika PVC Jakarta Barat"/>
+        </div>
+        <div class="col-md-5">
+          <label for="lpSlug" class="form-label">Slug URL <span class="text-danger">*</span></label>
+          <div class="input-group">
+            <span class="input-group-text">/lp/</span>
+            <input type="text" id="lpSlug" name="slug" class="form-control" value="{{ lp.slug if is_edit else '' }}" required placeholder="cetak-packaging-mika"/>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <label for="lpHeadline" class="form-label">Headline Utama (H1)</label>
+          <input type="text" id="lpHeadline" name="headline" class="form-control" value="{{ lp.headline if is_edit else '' }}" placeholder="Contoh: Cetak Kemasan Mika PVC, PET &amp; PP Presisi untuk Brand Anda"/>
+        </div>
+
+        <div class="col-12">
+          <label for="lpSubheadline" class="form-label">Subheadline / Deskripsi Penawaran</label>
+          <textarea id="lpSubheadline" name="subheadline" class="form-control" rows="3" placeholder="Jelaskan keunggulan produk &amp; kapasitas produksi...">{{ lp.subheadline if is_edit else '' }}</textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label for="lpHeroImg" class="form-label">Hero Image <small class="text-muted">(opsional)</small></label>
+          {% if is_edit and lp.hero_image_path %}
+          <div class="mb-2"><img src="{{ lp.hero_image_path }}" alt="Hero" class="img-preview"/></div>
+          {% endif %}
+          <input type="file" id="lpHeroImg" name="hero_image_file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"/>
+          <small class="text-muted">JPG/PNG/WEBP valid, maks 5MB.</small>
+        </div>
+
+        <div class="col-md-6">
+          <label for="lpGalCat" class="form-label">Tampilkan Portofolio Galeri (Kategori)</label>
+          <select id="lpGalCat" name="gallery_category" class="form-select">
+            <option value="">-- Tidak tampilkan galeri --</option>
+            {% for cat in categories_list %}
+            <option value="{{ cat }}" {{ 'selected' if is_edit and lp.gallery_category == cat }}>{{ cat }}</option>
+            {% endfor %}
+          </select>
+          <small class="text-muted">Otomatis menampilkan hingga 8 foto dari kategori galeri terpilih.</small>
+        </div>
+
+        <div class="col-12">
+          <label for="lpBenefits" class="form-label">Poin Keunggulan Custom <small class="text-muted">(1 poin per baris, format: <code>Judul | Deskripsi</code>)</small></label>
+          <textarea id="lpBenefits" name="benefits_text" class="form-control" rows="4" placeholder="100% Tanpa Bekas Lem | Menempel kuat dengan gaya statis&#10;Tahan Air &amp; UV | Warna tajam untuk outdoor&#10;Kapasitas Besar | Hingga 500.000 pcs per bulan">{{ lp.benefits_text if is_edit and lp.benefits_text else '' }}</textarea>
+        </div>
+
+        <div class="col-12">
+          <label for="lpWaText" class="form-label">Pesan WhatsApp Otomatis</label>
+          <input type="text" id="lpWaText" name="whatsapp_text" class="form-control" value="{{ lp.whatsapp_text if is_edit else '' }}" placeholder="Halo Surya Abadi, saya ingin tanya harga cetak packaging mika"/>
+        </div>
+
+        <div class="col-12"><hr class="my-2"/><h6 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Tracking Iklan (Opsional)</h6></div>
+
+        <div class="col-md-4">
+          <label for="lpAdsWa" class="form-label small">Google Ads Conversion (Klik WA)</label>
+          <input type="text" id="lpAdsWa" name="ads_conv_wa" class="form-control form-control-sm" value="{{ lp.ads_conv_wa if is_edit and lp.ads_conv_wa else '' }}" placeholder="AW-951813749/Whpa..."/>
+        </div>
+        <div class="col-md-4">
+          <label for="lpAdsTel" class="form-label small">Google Ads Conversion (Klik Telp)</label>
+          <input type="text" id="lpAdsTel" name="ads_conv_tel" class="form-control form-control-sm" value="{{ lp.ads_conv_tel if is_edit and lp.ads_conv_tel else '' }}" placeholder="AW-951813749/GL7b..."/>
+        </div>
+        <div class="col-md-4">
+          <label for="lpPixel" class="form-label small">Meta Pixel ID</label>
+          <input type="text" id="lpPixel" name="meta_pixel_id" class="form-control form-control-sm" value="{{ lp.meta_pixel_id if is_edit and lp.meta_pixel_id else '' }}" placeholder="123456789012345"/>
+        </div>
+
+        <div class="col-12">
+          <div class="form-check mt-2">
+            <input type="checkbox" name="is_active" class="form-check-input" id="lpActive" {{ 'checked' if not is_edit or lp.is_active }}/>
+            <label class="form-check-label" for="lpActive">Aktif (tampil publik &amp; masuk sitemap.xml)</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-save me-2"></i>{{ 'Simpan Perubahan' if is_edit else 'Terbitkan Landing Page' }}
+        </button>
+        <a href="{{ url_for('admin_landing_pages') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

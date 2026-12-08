@@ -1,0 +1,572 @@
+{% extends 'layout.html' %}
+{% set canon = request.url_root %}
+{% set seo_title = s.seo_title if s and s.seo_title else ((s.company_name if s else 'Surya Abadi') ~ ' - Jasa Percetakan Jakarta Barat') %}
+{% set seo_desc  = s.seo_description if s and s.seo_description else 'Jasa percetakan profesional Jakarta Barat sejak 1987.' %}
+{% set seo_kw    = s.seo_keywords if s and s.seo_keywords else 'percetakan jakarta barat' %}
+
+{% block head %}
+<title>{{ seo_title }}</title>
+<meta name="description" content="{{ seo_desc }}"/>
+<meta name="keywords" content="{{ seo_kw }}"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="{{ canon }}"/>
+
+<!-- Open Graph -->
+<meta property="og:type"        content="website"/>
+<meta property="og:title"       content="{{ seo_title }}"/>
+<meta property="og:description" content="{{ seo_desc }}"/>
+<meta property="og:url"         content="{{ canon }}"/>
+{% if s and s.og_image_path %}
+<meta property="og:image" content="{{ request.host_url.rstrip('/') }}{{ s.og_image_path }}"/>
+{% endif %}
+<meta property="og:locale"    content="id_ID"/>
+<meta property="og:site_name" content="{{ s.company_name if s else 'Surya Abadi Printing' }}"/>
+<meta name="twitter:card"        content="summary_large_image"/>
+<meta name="twitter:title"       content="{{ seo_title }}"/>
+<meta name="twitter:description" content="{{ seo_desc }}"/>
+
+<!-- JSON-LD -->
+{% set ld_data = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": (s.company_name if s else 'Surya Abadi Printing'),
+  "description": seo_desc,
+  "url": canon,
+  "telephone": (s.phone1 if s else ''),
+  "email": (s.email1 if s else ''),
+  "foundingDate": "1987",
+  "priceRange": "$$",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Jalan Duri Selatan 8 No.9 RT/RW 10/06",
+    "addressLocality": "Jakarta Barat",
+    "addressRegion": "DKI Jakarta",
+    "postalCode": "11270",
+    "addressCountry": "ID"
+  },
+  "geo": {"@type": "GeoCoordinates", "latitude": -6.1544, "longitude": 106.7915},
+  "openingHoursSpecification": [{
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "opens": "08:00",
+    "closes": "17:00"
+  }]
+} %}
+<script type="application/ld+json">{{ ld_data|tojson }}</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}
+
+{% block body %}
+
+{% set active_page = 'home' %}
+{% include 'partials/_navbar.html' %}
+
+<!-- ===== HERO V1 – Full Screen Overlay ===== -->
+<main id="main-content">
+<section id="hero" class="hero-section">
+  {% if banners %}
+  <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5500">
+    <div class="carousel-inner">
+      {% for b in banners %}
+      <div class="carousel-item {% if loop.first %}active{% endif %}">
+        {% if b.image_path %}
+        <img src="{{ b.image_path }}" class="hero-bg-img" alt="{{ b.title }}"/>
+        {% endif %}
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+          {% if b.badge_text %}<div class="hero-badge">{{ b.badge_text }}</div>{% endif %}
+          {% if loop.first %}
+          <h1 class="hero-title">{{ b.title }}</h1>
+          {% else %}
+          <h2 class="hero-title">{{ b.title }}</h2>
+          {% endif %}
+          {% if b.subtitle %}<p class="hero-subtitle">{{ b.subtitle }}</p>{% endif %}
+          <div class="hero-actions">
+            {% if b.btn_text %}<a href="{{ b.btn_url or '#layanan' }}" class="btn btn-hero-primary">{{ b.btn_text }} <i class="bi bi-arrow-right ms-1"></i></a>{% endif %}
+            {% if b.btn_text2 %}<a href="{{ b.btn_url2 or '#kontak' }}" class="btn btn-hero-outline">{{ b.btn_text2 }}</a>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% if banners|length > 1 %}
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev" aria-label="Slide sebelumnya"><span class="carousel-control-prev-icon" aria-hidden="true"></span></button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next" aria-label="Slide berikutnya"><span class="carousel-control-next-icon" aria-hidden="true"></span></button>
+    <div class="carousel-indicators hero-dots">
+      {% for b in banners %}<button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ loop.index0 }}" class="{% if loop.first %}active{% endif %}" aria-label="Pilih slide {{ loop.index }}"></button>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="hero-default">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <div class="hero-badge">Percetakan Terpercaya Sejak 1987</div>
+      <h1 class="hero-title">Solusi Percetakan Profesional<br>di Jakarta Barat</h1>
+      <p class="hero-subtitle">Vinyl Sticker · Digital Printing · Offset Printing · Packaging</p>
+      <div class="hero-actions">
+        <a href="#layanan" class="btn btn-hero-primary">Lihat Layanan <i class="bi bi-arrow-right ms-1"></i></a>
+        <a href="#kontak" class="btn btn-hero-outline">Hubungi Kami</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stats Bar -->
+  <div class="hero-stats-bar">
+    <div class="container">
+      <div class="row g-0">
+        <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">{{ years_experience }} Tahun</div><div class="stat-label">Pengalaman di Industri Percetakan</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">&gt;500.000 Pcs</div><div class="stat-label">Kapasitas Produksi per Bulan</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">300+ Klien</div><div class="stat-label">Telah Mempercayai Kami</div></div></div>
+        <div class="col-6 col-md-3"><div class="stat-item"><div class="stat-num">{{ services|length }}</div><div class="stat-label">Layanan Utama</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TENTANG KAMI ===== -->
+<section id="tentang" class="section-py">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="about-img-wrap">
+          <div class="about-img-card">
+            <img src="/static/img/about-printing.jpg" alt="Mesin Percetakan Surya Abadi Jakarta Barat" onerror="this.closest('.about-img-card').classList.add('img-ph')"/>
+          </div>
+          <div class="about-badge">
+            <span class="ab-since">Sejak</span>
+            <span class="ab-year">1987</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="section-tag">Profil Perusahaan</div>
+        <h2 class="section-title">{{ s.about_title if s and s.about_title else 'Mengenal Kami Lebih Dekat' }}</h2>
+        {% if s and s.about_desc1 %}<p class="section-text">{{ s.about_desc1 }}</p>{% endif %}
+        {% if s and s.about_desc2 %}<p class="section-text">{{ s.about_desc2 }}</p>{% endif %}
+        <div class="about-highlights">
+          <div class="hl-item"><i class="bi bi-check-circle-fill"></i><span>Spesialis Vinyl Static &amp; Sticker</span></div>
+          <div class="hl-item"><i class="bi bi-check-circle-fill"></i><span>Digital Printing &amp; Offset Printing</span></div>
+          <div class="hl-item"><i class="bi bi-check-circle-fill"></i><span>Packaging PVC, PET &amp; PP</span></div>
+          <div class="hl-item"><i class="bi bi-check-circle-fill"></i><span>Melayani Wilayah Jabodetabek</span></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a href="/minta-penawaran" class="btn btn-primary rounded-pill px-4 fw-semibold">
+            <i class="bi bi-calculator me-2"></i>Minta Penawaran (RFQ)
+          </a>
+          {% if s and s.company_profile_path %}
+          <a href="{{ s.company_profile_path }}" target="_blank" rel="noopener noreferrer"
+             data-track="compro_download"
+             class="btn btn-outline-primary rounded-pill px-4 fw-semibold">
+            <i class="bi bi-file-earmark-pdf-fill me-2"></i>Download Company Profile (PDF)
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% if s and s.partner_title %}
+    <div class="partner-block mt-5 pt-4">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 order-lg-2">
+          <div class="about-img-wrap">
+            <div class="about-img-card">
+              <img src="/static/img/partner-printing.jpg" alt="Partner Cetak Terpercaya Surya Abadi" onerror="this.closest('.about-img-card').classList.add('img-ph')"/>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6 order-lg-1">
+          <div class="section-tag">Keunggulan Kami</div>
+          <h2 class="section-title">{{ s.partner_title }}</h2>
+          {% if s.partner_desc %}<p class="section-text">{{ s.partner_desc }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ===== VISI MISI ===== -->
+<section id="visi-misi" class="visimisi-section section-py">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <div class="section-tag">Arah Perusahaan</div>
+        <h2 class="section-title text-white">Visi dan Misi Kami</h2>
+        {% if s and s.visi %}
+        <div class="visi-box">
+          <div class="visi-label"><i class="bi bi-eye-fill me-2"></i>VISI</div>
+          <p>{{ s.visi }}</p>
+        </div>
+        {% endif %}
+      </div>
+      <div class="col-lg-7">
+        {% if misi_items %}
+        <div class="misi-label"><i class="bi bi-bullseye me-2"></i>MISI</div>
+        <div class="misi-list">
+          {% for m in misi_items %}
+          <div class="misi-item">
+            <div class="misi-num">{{ loop.index }}</div>
+            <div class="misi-text">{{ m }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KENAPA PILIH KAMI ===== -->
+<section id="kenapa-kami" class="section-py bg-light-site">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Keunggulan Kami</div>
+      <h2 class="section-title">Alasan Tepat Memilih Kami</h2>
+      <p class="section-subtitle">Kami hadir memberikan solusi percetakan berkualitas dengan pengalaman, ketepatan, dan pelayanan terbaik.</p>
+    </div>
+    <div class="row g-4">
+      {% for w in why_items %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon"><i class="bi {{ w.icon or 'bi-star-fill' }}"></i></div>
+          <h3 class="why-title">{{ w.title }}</h3>
+          {% if w.description %}<p class="why-desc">{{ w.description }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ===== LAYANAN ===== -->
+<section id="layanan" class="section-py">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Layanan Kami</div>
+      <h2 class="section-title">Produk dan Jasa Kami</h2>
+      <p class="section-subtitle">Kami menghadirkan layanan percetakan terintegrasi untuk kebutuhan branding, promosi, dan kemasan dengan hasil yang presisi, konsisten, dan berkualitas.</p>
+    </div>
+    <div class="row g-4 mb-5">
+      {% for svc in services %}
+      <div class="col-lg-4">
+        <div class="service-card">
+          {% if svc.badge_number %}<div class="svc-badge">{{ svc.badge_number }}</div>{% endif %}
+          <div class="svc-img-wrap">
+            {% if svc.image_path %}
+            <img src="{{ svc.image_path }}" alt="{{ svc.title }} - Surya Abadi Printing Jakarta Barat"/>
+            {% else %}
+            <div class="svc-img-ph"><i class="bi {{ svc.icon or 'bi-printer' }}"></i></div>
+            {% endif %}
+          </div>
+          <div class="svc-body">
+            <h3 class="svc-title">{{ svc.title }}</h3>
+            {% if svc.subtitle %}<p class="svc-subtitle">{{ svc.subtitle }}</p>{% endif %}
+            {% if svc.description %}<p class="svc-desc">{{ svc.description }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Product types -->
+    <div class="product-types-box">
+      <h3 class="pt-heading">Kami juga berpengalaman memproduksi berbagai kebutuhan cetak:</h3>
+      <div class="row g-3">
+        {% set pt = [
+          ('bi-file-earmark-text', 'Brosur, Flyer & Leaflet'),
+          ('bi-megaphone',         'Banner & Media Promosi'),
+          ('bi-book',              'Katalog Produk'),
+          ('bi-box',               'Paper-Based Packaging'),
+          ('bi-grid-3x3-gap',      'Kemasan Mika (PVC, PET, PP)'),
+          ('bi-stars',             'Custom Packaging Brand'),
+        ] %}
+        {% for icon, label in pt %}
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pt-item"><i class="bi {{ icon }}"></i><span>{{ label }}</span></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KLIEN ===== -->
+{% if clients %}
+<section id="klien" class="section-py">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Kepercayaan</div>
+      <h2 class="section-title">Dipercaya Oleh Berbagai Klien</h2>
+      <p class="section-subtitle">Berbagai klien mempercayakan kebutuhan percetakan kepada kami, dari skala kecil hingga industri.</p>
+    </div>
+      <div class="clients-grid">
+      {% for c in clients %}
+      <div class="client-item" title="{{ c.name }}">
+        {% if c.image_path %}
+        <img src="{{ c.image_path }}" alt="{{ c.name }}" loading="lazy"/>
+        {% else %}
+        <div class="client-name">{{ c.name }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mb-5 mt-5 client-footer-badge">
+       <h3 class="section-subtitle badge-text">Serta ratusan klien lainnya</h3>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if testimonials %}
+<!-- ===== TESTIMONI KLIEN ===== -->
+<section id="testimoni" class="section-py bg-light-site">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Testimoni</div>
+      <h2 class="section-title">Apa Kata Klien Kami</h2>
+      <p class="section-subtitle">Kepercayaan klien korporat dan UMKM adalah prioritas utama kami sejak 1987.</p>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+      <div class="col-md-4">
+        <div class="why-card d-flex flex-column justify-content-between">
+          <div>
+            <div class="text-warning mb-2" aria-label="Rating {{ t.rating or 5 }} dari 5 bintang">
+              {% for _ in range(t.rating or 5) %}<i class="bi bi-star-fill"></i>{% endfor %}
+            </div>
+            <p class="why-desc fst-italic mb-3">"{{ t.quote }}"</p>
+          </div>
+          <div class="pt-3 border-top">
+            <div class="fw-bold small">{{ t.client_name }}</div>
+            {% if t.company %}<div class="text-muted" style="font-size: .78rem;">{{ t.company }}</div>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ===== KONTAK ===== -->
+<section id="kontak" class="section-py bg-light-site">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Hubungi Kami</div>
+      <h2 class="section-title">Kontak Kami</h2>
+      <p class="section-subtitle">Kami siap melayani konsultasi dan pemesanan percetakan Anda.</p>
+    </div>
+    
+    <!-- Bagian Alert untuk Notifikasi Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'danger' else 'danger' }} alert-dismissible fade show mb-4" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- BARIS ATAS: Info Kontak & Google Maps (2 Kolom) -->
+    <div class="row g-4 mb-4">
+      <!-- Kolom Kiri: Informasi Kontak & Tombol WhatsApp -->
+      <div class="col-lg-5">
+        <div class="contact-card h-100 d-flex flex-column justify-content-between">
+          <div>
+            {% if s and (s.phone1 or s.phone2) %}
+            <div class="ct-item">
+              <div class="ct-icon"><i class="bi bi-telephone-fill"></i></div>
+              <div>
+                <div class="ct-label">Telepon</div>
+                <div class="ct-val">
+                  {% if s.phone1 %}<a href="tel:{{ phone_href(s.phone1) }}">{{ s.phone1 }}</a>{% endif %}{% if s.phone1 and s.phone2 %} | {% endif %}{% if s.phone2 %}<a href="tel:{{ phone_href(s.phone2) }}">{{ s.phone2 }}</a>{% endif %}
+                </div>
+              </div>
+            </div>
+            {% endif %}
+            {% if s and s.address %}
+            <div class="ct-item">
+              <div class="ct-icon"><i class="bi bi-geo-alt-fill"></i></div>
+              <div>
+                <div class="ct-label">Alamat</div>
+                <div class="ct-val">{{ s.address }}</div>
+              </div>
+            </div>
+            {% endif %}
+            {% if s and s.email1 %}
+            <div class="ct-item">
+              <div class="ct-icon"><i class="bi bi-envelope-fill"></i></div>
+              <div>
+                <div class="ct-label">Email</div>
+                <div class="ct-val"><a href="mailto:{{ s.email1 }}">{{ s.email1 }}</a>{% if s.email2 %}<br/><a href="mailto:{{ s.email2 }}">{{ s.email2 }}</a>{% endif %}</div>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          {% if s and s.whatsapp %}
+          <div class="mt-4">
+            <a href="https://wa.me/{{ s.whatsapp }}?text=Halo%20Surya%20Abadi%2C%20saya%20ingin%20konsultasi%20percetakan"
+               target="_blank" rel="noopener noreferrer" class="btn-wa-main w-100 text-center py-2.5 d-block">
+              <i class="bi bi-whatsapp me-2"></i>Chat via WhatsApp
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Google Maps -->
+      <div class="col-lg-7">
+        {% if safe_maps_url %}
+        <iframe src="{{ safe_maps_url }}" width="100%" height="100%"
+                style="border:0;border-radius:14px;min-height:320px;" allowfullscreen="" loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                title="Lokasi Surya Abadi Printing Jakarta Barat"></iframe>
+        {% else %}
+        <div class="map-ph h-100" style="min-height:320px;">
+          <i class="bi bi-map fs-1 mb-2"></i>
+          <p>Tambora, Jakarta Barat, DKI Jakarta 11270</p>
+          <a href="https://www.google.com/maps/search/Jalan+Duri+Selatan+8,+Tambora,+Jakarta+Barat" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-hero-primary mt-2">Buka di Google Maps</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- BARIS BAWAH: Formulir Kontak (Full Width) -->
+    <div class="row">
+      <div class="col-12">
+        <div id="alertWadah" class="mb-4" style="display: none;"></div>
+          <div class="card border-0 shadow-sm p-4 rounded-4">
+            <h3 class="h5 mb-4 fw-bold"><i class="bi bi-envelope-open-fill me-2 text-primary"></i>Kirim Pesan Langsung</h3>
+
+            <form id="formKontak">
+              <div class="row">
+                <div class="col-md-6">
+
+                  <div style="display: none !important; visibility: hidden !important;" aria-hidden="true">
+                    <label for="website_url">Website URL (Jangan diisi seandainya Anda manusia)</label>
+                    <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off">
+                  </div>
+                  <div class="mb-3">
+                    <label for="nama" class="form-label text-secondary small fw-bold">Nama Lengkap</label>
+                    <input type="text" class="form-control" id="nama" name="nama" maxlength="120" placeholder="Contoh: Budi Santoso" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="email" class="form-label text-secondary small fw-bold">Alamat Email</label>
+                    <input type="email" class="form-control" id="email" name="email" maxlength="200" placeholder="name@example.com" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="subjek" class="form-label text-secondary small fw-bold">Subjek / Kebutuhan Cetak</label>
+                    <input type="text" class="form-control" id="subjek" name="subjek" maxlength="200" placeholder="Contoh: Cetak Stiker Vinyl" required>
+                  </div>
+                </div>
+                <div class="col-md-6 d-flex flex-column">
+                  <div class="mb-3 flex-grow-1 d-flex flex-column">
+                    <label for="pesan" class="form-label text-secondary small fw-bold">Isi Pesan / Spesifikasi</label>
+                    <textarea class="form-control flex-grow-1" id="pesan" name="pesan" rows="6" maxlength="5000" placeholder="Tuliskan detail pesanan Anda di sini..." style="min-height: 158px;" required></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row mt-2 align-items-center">
+                <div class="col-md-6 text-start mb-3 mb-md-0">
+                  <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light" data-action="contact"></div>
+                </div>
+
+                <div class="col-md-6 text-end">
+                  <button type="submit" id="btnKirim" class="btn btn-primary px-4 fw-bold rounded-3 py-2">
+                    <i class="bi bi-send-fill me-2"></i>Kirim Pesan
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</main>
+
+{% include 'partials/_footer.html' %}
+
+<script>
+function showContactAlert(container, type, messageText) {
+    container.textContent = '';
+    const wrapper = document.createElement('div');
+    wrapper.className = `alert alert-${type} alert-dismissible fade show`;
+    wrapper.setAttribute('role', 'alert');
+
+    const icon = document.createElement('i');
+    icon.className = type === 'success'
+        ? 'bi bi-check-circle-fill me-2'
+        : 'bi bi-exclamation-triangle-fill me-2';
+
+    const textNode = document.createTextNode(messageText || 'Terjadi kesalahan.');
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn-close';
+    closeBtn.setAttribute('data-bs-dismiss', 'alert');
+    closeBtn.setAttribute('aria-label', 'Tutup');
+
+    wrapper.appendChild(icon);
+    wrapper.appendChild(textNode);
+    wrapper.appendChild(closeBtn);
+    container.appendChild(wrapper);
+    container.style.display = 'block';
+}
+
+document.getElementById('formKontak').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const form = this;
+    const btnKirim = document.getElementById('btnKirim');
+    const alertWadah = document.getElementById('alertWadah');
+    const formData = new FormData(form);
+
+    btnKirim.disabled = true;
+    btnKirim.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Mengirim...';
+
+    fetch('/kirim-pesan', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json().then(data => ({ status: response.status, body: data })))
+    .then(res => {
+        if (res.status === 200) {
+            showContactAlert(alertWadah, 'success', res.body.message);
+            form.reset();
+            if (typeof gtag === 'function') {
+                gtag('event', 'contact_submit', { event_category: 'conversion', page_path: location.pathname });
+            }
+        } else {
+            showContactAlert(alertWadah, 'danger', res.body.message);
+        }
+        if (typeof turnstile !== 'undefined') {
+            turnstile.reset();
+        }
+        alertWadah.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showContactAlert(
+            alertWadah,
+            'danger',
+            'Gagal terhubung ke server. Periksa koneksi internet Anda atau silakan hubungi kami langsung via WhatsApp.'
+        );
+        if (typeof turnstile !== 'undefined') {
+            turnstile.reset();
+        }
+    })
+    .finally(() => {
+        btnKirim.disabled = false;
+        btnKirim.innerHTML = '<i class="bi bi-send-fill me-2"></i>Kirim Pesan';
+    });
+});
+</script>
+
+{% endblock %}

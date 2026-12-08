@@ -1,0 +1,55 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'security' %}
+{% block title %}Keamanan, Audit Log &amp; Backup DB{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="admin-card h-100">
+      <div class="admin-card-hdr"><h6 class="mb-0"><i class="bi bi-database-down me-2 text-primary"></i>1-Klik Backup Database (WAL-Safe)</h6></div>
+      <div class="admin-card-body">
+        <p class="small text-muted mb-3">
+          Unduh salinan database SQLite terbaru dalam format terkompresi <code>.db.gz</code> menggunakan SQLite Online Backup API (aman meski website sedang diakses pengunjung).
+        </p>
+        <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-light border mb-3 small">
+          <span>Ukuran Database Saat Ini</span>
+          <strong>{{ '%.1f'|format(db_size_kb) }} KB</strong>
+        </div>
+        <form action="{{ url_for('admin_security_backup_db') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-cloud-download-fill me-2"></i>Download Backup Database (.db.gz)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="admin-card h-100">
+      <div class="admin-card-hdr"><h6 class="mb-0"><i class="bi bi-activity me-2 text-primary"></i>Audit Log Aktivitas Admin (60 Terakhir)</h6></div>
+      <div class="admin-card-body p-0">
+        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+          <table class="table table-sm table-hover admin-table mb-0">
+            <thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Target</th><th>IP</th></tr></thead>
+            <tbody>
+              {% if not logs %}
+              <tr><td colspan="5" class="text-center text-muted py-4">Belum ada catatan audit.</td></tr>
+              {% endif %}
+              {% for lg in logs %}
+              <tr class="small">
+                <td class="text-nowrap text-muted">{{ lg.created_at.strftime('%d/%m %H:%M') if lg.created_at else '-' }}</td>
+                <td><strong>{{ lg.username }}</strong></td>
+                <td><span class="badge {{ 'bg-danger' if 'failed' in lg.action or 'delete' in lg.action else 'bg-light text-dark' }}">{{ lg.action }}</span></td>
+                <td><small class="text-muted">{{ lg.target or '-' }}</small></td>
+                <td><code>{{ lg.ip_address or '-' }}</code></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'layout.html' %}
+
+{% block head %}
+<title>{{ code }} — {{ title }} | {{ s.company_name if s else 'Surya Abadi Printing' }}</title>
+<meta name="robots" content="noindex, nofollow"/>
+{% endblock %}
+
+{% block body %}
+{% set icon_map = {
+  400: 'bi-exclamation-circle-fill text-warning',
+  403: 'bi-shield-lock-fill text-danger',
+  404: 'bi-compass-fill text-primary',
+  413: 'bi-file-earmark-excel-fill text-warning',
+  429: 'bi-hourglass-split text-warning',
+  500: 'bi-wrench-adjustable-circle-fill text-danger'
+} %}
+<main id="main-content" class="min-vh-100 d-flex align-items-center justify-content-center px-3 py-5"
+      style="background: linear-gradient(135deg, #0D2766 0%, #1A3A8F 100%);">
+  <div class="bg-white p-4 p-md-5 rounded-4 shadow-lg text-center" style="max-width: 540px; width: 100%;">
+    <a href="/" class="d-inline-flex align-items-center gap-2 mb-4 text-decoration-none">
+      <div class="d-flex align-items-center justify-content-center rounded-3 text-white"
+           style="width: 38px; height: 38px; background: #1A3A8F;">
+        <i class="bi bi-printer-fill"></i>
+      </div>
+      <span class="fw-extrabold text-dark" style="letter-spacing: .04em;">SURYA ABADI PRINTING</span>
+    </a>
+
+    <div class="mb-2" style="font-size: 3rem;">
+      <i class="bi {{ icon_map.get(code, 'bi-exclamation-triangle-fill text-primary') }}"></i>
+    </div>
+    <div class="display-4 fw-extrabold text-primary mb-1">{{ code }}</div>
+    <h1 class="h4 fw-bold text-dark mb-3">{{ title }}</h1>
+    <p class="text-muted mb-4">{{ message }}</p>
+
+    <div class="d-flex gap-2 justify-content-center flex-wrap">
+      <a href="/" class="btn btn-primary px-4 rounded-pill">
+        <i class="bi bi-house-fill me-2"></i>Kembali ke Beranda
+      </a>
+      <a href="/layanan" class="btn btn-outline-primary px-4 rounded-pill">Lihat Layanan</a>
+      {% if s and s.whatsapp %}
+      <a href="https://wa.me/{{ s.whatsapp }}?text=Halo%20Surya%20Abadi%20Printing%2C%20saya%20butuh%20bantuan"
+         target="_blank" rel="noopener noreferrer"
+         class="btn text-white px-4 rounded-pill" style="background: #15803D;">
+        <i class="bi bi-whatsapp me-2"></i>WhatsApp Kami
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

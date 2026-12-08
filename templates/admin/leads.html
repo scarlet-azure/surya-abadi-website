@@ -1,0 +1,105 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'leads' %}
+{% block title %}Inbox Leads &amp; RFQ{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/admin/leads" class="btn btn-sm {{ 'btn-primary' if not status_filter and not type_filter else 'btn-outline-secondary' }}">Semua</a>
+    <a href="/admin/leads?status=baru" class="btn btn-sm {{ 'btn-danger' if status_filter == 'baru' else 'btn-outline-danger' }}">Baru</a>
+    <a href="/admin/leads?status=followup" class="btn btn-sm {{ 'btn-warning' if status_filter == 'followup' else 'btn-outline-warning' }}">Follow-Up</a>
+    <a href="/admin/leads?status=penawaran" class="btn btn-sm {{ 'btn-info' if status_filter == 'penawaran' else 'btn-outline-info' }}">Penawaran</a>
+    <a href="/admin/leads?status=deal" class="btn btn-sm {{ 'btn-success' if status_filter == 'deal' else 'btn-outline-success' }}">Deal</a>
+    <a href="/admin/leads?type=rfq" class="btn btn-sm {{ 'btn-dark' if type_filter == 'rfq' else 'btn-outline-dark' }}">Khusus RFQ</a>
+  </div>
+  <a href="{{ url_for('admin_leads_export') }}" class="btn btn-sm btn-success">
+    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+  </a>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-body p-0">
+    {% if not leads %}
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+      Belum ada pesan atau permintaan penawaran masuk.
+    </div>
+    {% else %}
+    <div class="table-responsive">
+      <table class="table table-hover admin-table mb-0">
+        <thead>
+          <tr>
+            <th># / Tanggal</th>
+            <th>Tipe &amp; Pengirim</th>
+            <th>Kebutuhan / Pesan</th>
+            <th>Status &amp; Catatan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ld in leads %}
+          <tr>
+            <td class="text-nowrap">
+              <strong>#{{ ld.id }}</strong><br/>
+              <small class="text-muted">{{ ld.created_at.strftime('%d %b %Y %H:%M') if ld.created_at else '-' }}</small>
+            </td>
+            <td>
+              <span class="badge {{ 'bg-primary' if ld.lead_type == 'rfq' else 'bg-secondary' }} mb-1">{{ ld.lead_type|upper }}</span><br/>
+              <strong>{{ ld.nama }}</strong>
+              {% if ld.perusahaan %}<br/><small class="text-muted">{{ ld.perusahaan }}</small>{% endif %}
+              {% if ld.telepon %}<br/><small><i class="bi bi-telephone me-1"></i>{{ ld.telepon }}</small>{% endif %}
+              {% if ld.email %}<br/><small><i class="bi bi-envelope me-1"></i>{{ ld.email }}</small>{% endif %}
+            </td>
+            <td style="max-width: 340px;">
+              {% if ld.lead_type == 'rfq' %}
+              <div class="small">
+                <strong>{{ ld.produk }}</strong> ({{ ld.qty }})<br/>
+                {% if ld.bahan %}<span class="text-muted">Bahan:</span> {{ ld.bahan }}<br/>{% endif %}
+                {% if ld.ukuran %}<span class="text-muted">Ukuran:</span> {{ ld.ukuran }}<br/>{% endif %}
+                {% if ld.finishing %}<span class="text-muted">Finishing:</span> {{ ld.finishing }}<br/>{% endif %}
+                {% if ld.deadline %}<span class="text-muted">Deadline:</span> {{ ld.deadline }}<br/>{% endif %}
+                {% if ld.pesan %}<div class="mt-1 text-secondary">{{ ld.pesan }}</div>{% endif %}
+              </div>
+              {% else %}
+              <div class="small">
+                <strong>{{ ld.subjek or 'Pesan Kontak' }}</strong>
+                <div class="mt-1 text-secondary">{{ ld.pesan }}</div>
+              </div>
+              {% endif %}
+            </td>
+            <td style="min-width: 220px;">
+              {% set saved = false %}
+              {% include 'admin/partials/_lead_status_form.html' %}
+            </td>
+            <td>
+              <div class="d-flex flex-column gap-2">
+                <a href="{{ url_for('admin_lead_quotation', id=ld.id) }}" target="_blank" rel="noopener noreferrer"
+                   class="btn btn-sm btn-primary" title="Buat Surat Penawaran PDF" aria-label="Buat Penawaran PDF untuk {{ ld.nama }}">
+                  <i class="bi bi-file-earmark-pdf"></i>
+                </a>
+                {% if ld.telepon %}
+                {% set wa_clean = phone_href(ld.telepon).lstrip('+') %}
+                {% set wa_clean = ('62' ~ wa_clean[1:]) if wa_clean.startswith('0') else wa_clean %}
+                <a href="https://wa.me/{{ wa_clean }}?text={{ ('Halo ' ~ ld.nama ~ ', terima kasih telah menghubungi Surya Abadi Printing terkait ' ~ (ld.produk or ld.subjek or 'pesanan Anda'))|urlencode }}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-sm btn-success" title="Balas via WhatsApp" aria-label="Balas {{ ld.nama }} via WhatsApp">
+                  <i class="bi bi-whatsapp"></i>
+                </a>
+                {% endif %}
+                <form action="{{ url_for('admin_lead_delete', id=ld.id) }}" method="post" onsubmit="return confirm('Hapus data lead #{{ ld.id }}?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-sm btn-outline-danger w-100" title="Hapus" aria-label="Hapus lead #{{ ld.id }}">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

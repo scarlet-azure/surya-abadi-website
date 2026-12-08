@@ -1,0 +1,234 @@
+{% extends 'layout.html' %}
+{% set canon = request.url_root.rstrip('/') ~ '/layanan' %}
+
+{% block head %}
+<title>Layanan Percetakan Jakarta Barat | Surya Abadi Printing</title>
+<meta name="description" content="Layanan percetakan profesional Surya Abadi Printing Jakarta Barat: Sablon Vinyl Static & Sticker, Digital Printing, Offset Printing, Brosur, Banner, Katalog, dan Packaging. Sejak 1987."/>
+<meta name="keywords" content="layanan percetakan jakarta barat, jasa cetak sticker jakarta, digital printing jakarta barat, offset printing jakarta, sablon vinyl jakarta, cetak brosur jakarta barat, cetak banner jakarta, percetakan tambora"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="{{ canon }}"/>
+<meta property="og:type"        content="website"/>
+<meta property="og:title"       content="Layanan Percetakan Jakarta Barat | Surya Abadi Printing"/>
+<meta property="og:description" content="Layanan percetakan profesional sejak 1987 di Jakarta Barat. Vinyl Sticker, Digital Printing, Offset Printing, Brosur, Katalog, dan Packaging."/>
+<meta property="og:url"         content="{{ canon }}"/>
+<meta property="og:site_name"   content="{{ s.company_name if s else 'Surya Abadi Printing' }}"/>
+<meta name="twitter:card"        content="summary_large_image"/>
+<meta name="twitter:title"       content="Layanan Percetakan Jakarta Barat | Surya Abadi Printing"/>
+{% set offer_items = [] %}
+{% for svc in services %}
+  {% set _ = offer_items.append({"@type": "Offer", "itemOffered": {"@type": "Service", "name": svc.title}}) %}
+{% endfor %}
+{% set ld_service = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "serviceType": "Percetakan & Printing",
+  "provider": {
+    "@type": "LocalBusiness",
+    "name": (s.company_name if s else "Surya Abadi Printing"),
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Jalan Duri Selatan 8 No.9 RT/RW 10/06",
+      "addressLocality": "Jakarta Barat",
+      "addressRegion": "DKI Jakarta",
+      "postalCode": "11270",
+      "addressCountry": "ID"
+    },
+    "telephone": (s.phone1 if s else ""),
+    "url": "https://suryaabadiprinting.com"
+  },
+  "areaServed": "Jakarta Barat, Jabodetabek",
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Layanan Percetakan",
+    "itemListElement": offer_items
+  }
+} %}
+{% set faq_items = [] %}
+{% if faqs %}
+  {% for f in faqs %}
+    {% set _ = faq_items.append((f.question, f.answer)) %}
+  {% endfor %}
+{% else %}
+  {% set faq_items = [
+    ("Apa perbedaan stiker Vinyl Static Cling dengan stiker biasa?",
+     "Stiker Vinyl Static Cling menempel pada permukaan kaca menggunakan gaya statis tanpa lem sama sekali, sehingga 100% bebas bekas lem, mudah dilepas-pasang berulang kali, dan ideal untuk stiker kaca helm, servis mobil/oli, serta promosi kaca toko."),
+    ("Berapa minimal order (MOQ) untuk cetak di Surya Abadi Printing?",
+     "Untuk kebutuhan Digital Printing kami melayani cetak satuan maupun partai kecil. Untuk Sablon Vinyl Static, Offset Printing, dan Packaging skala industri, kami mendukung produksi dari ratusan hingga 300.000–500.000 pcs per bulan.")
+  ] %}
+{% endif %}
+{% set faq_ld = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": []
+} %}
+{% for q, a in faq_items %}
+  {% set _ = faq_ld["mainEntity"].append({"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}) %}
+{% endfor %}
+<script type="application/ld+json">{{ ld_service|tojson }}</script>
+<script type="application/ld+json">{{ faq_ld|tojson }}</script>
+{% endblock %}
+
+{% block body %}
+{% set active_page = 'layanan' %}
+{% include 'partials/_navbar.html' %}
+
+<!-- ===== PAGE HERO ===== -->
+<main id="main-content">
+<section class="page-hero">
+  <div class="page-hero-overlay"></div>
+  <div class="container page-hero-content">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb page-breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Beranda</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Layanan</li>
+      </ol>
+    </nav>
+    <div class="page-hero-tag">Jasa Percetakan Jakarta Barat</div>
+    <h1 class="page-hero-title">Layanan &amp; Produk Kami</h1>
+    <p class="page-hero-sub">Solusi cetak terintegrasi sejak 1987 — dari vinyl sticker, digital printing, hingga offset printing dan packaging.</p>
+  </div>
+</section>
+
+<!-- ===== LAYANAN UTAMA ===== -->
+<section class="section-py">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Layanan Utama</div>
+      <h2 class="section-title">Produk dan Jasa Kami</h2>
+      <p class="section-subtitle">Kami menghadirkan layanan percetakan terintegrasi untuk kebutuhan branding, promosi, dan kemasan dengan hasil yang presisi, konsisten, dan berkualitas.</p>
+    </div>
+    <div class="row g-4 mb-5">
+      {% for svc in services %}
+      <div class="col-lg-4">
+        <div class="service-card">
+          {% if svc.badge_number %}<div class="svc-badge">{{ svc.badge_number }}</div>{% endif %}
+          <div class="svc-img-wrap">
+            {% if svc.image_path %}
+            <img src="{{ svc.image_path }}" alt="{{ svc.title }} - Surya Abadi Printing Jakarta Barat"/>
+            {% else %}
+            <div class="svc-img-ph"><i class="bi {{ svc.icon or 'bi-printer' }}"></i></div>
+            {% endif %}
+          </div>
+          <div class="svc-body">
+            <h3 class="svc-title">{{ svc.title }}</h3>
+            {% if svc.subtitle %}<p class="svc-subtitle">{{ svc.subtitle }}</p>{% endif %}
+            {% if svc.description %}<p class="svc-desc">{{ svc.description }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Product types -->
+    <div class="product-types-box">
+      <h3 class="pt-heading">Kami juga berpengalaman memproduksi berbagai kebutuhan cetak:</h3>
+      <div class="row g-3">
+        {% set pt = [
+          ('bi-file-earmark-text', 'Brosur, Flyer & Leaflet'),
+          ('bi-megaphone',         'Banner & Media Promosi'),
+          ('bi-book',              'Katalog Produk'),
+          ('bi-box',               'Paper-Based Packaging'),
+          ('bi-grid-3x3-gap',      'Kemasan Mika (PVC, PET, PP)'),
+          ('bi-stars',             'Custom Packaging Brand'),
+        ] %}
+        {% for icon, label in pt %}
+        <div class="col-6 col-md-4 col-lg-2">
+          <div class="pt-item"><i class="bi {{ icon }}"></i><span>{{ label }}</span></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KEUNGGULAN ===== -->
+{% if why_items %}
+<section class="section-py bg-light-site">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Keunggulan Kami</div>
+      <h2 class="section-title">Mengapa Memilih Surya Abadi?</h2>
+      <p class="section-subtitle">Kami hadir memberikan solusi percetakan berkualitas dengan pengalaman, ketepatan, dan pelayanan terbaik.</p>
+    </div>
+    <div class="row g-4">
+      {% for w in why_items %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="why-card">
+          <div class="why-icon"><i class="bi {{ w.icon or 'bi-check-circle' }}"></i></div>
+          <h3 class="why-title">{{ w.title }}</h3>
+          {% if w.description %}<p class="why-desc">{{ w.description }}</p>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ===== FAQ PERCETAKAN ===== -->
+<section id="faq" class="section-py">
+  <div class="container">
+    <div class="text-center mb-5">
+      <div class="section-tag mx-auto">Pertanyaan Umum</div>
+      <h2 class="section-title">FAQ Layanan Percetakan</h2>
+      <p class="section-subtitle">Informasi seputar bahan, minimal order, format file desain, dan estimasi waktu produksi.</p>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="accordion" id="faqAccordion">
+          {% for q, a in faq_items %}
+          <div class="accordion-item border rounded-3 mb-3 overflow-hidden shadow-sm">
+            <h3 class="accordion-header" id="faqHead{{ loop.index }}">
+              <button class="accordion-button {% if not loop.first %}collapsed{% endif %} fw-bold"
+                      type="button"
+                      data-bs-toggle="collapse"
+                      data-bs-target="#faqBody{{ loop.index }}"
+                      aria-expanded="{{ 'true' if loop.first else 'false' }}"
+                      aria-controls="faqBody{{ loop.index }}">
+                {{ q }}
+              </button>
+            </h3>
+            <div id="faqBody{{ loop.index }}"
+                 class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+                 aria-labelledby="faqHead{{ loop.index }}"
+                 data-bs-parent="#faqAccordion">
+              <div class="accordion-body text-muted">{{ a }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="section-py lyr-cta-section">
+  <div class="lyr-cta-overlay"></div>
+  <div class="container text-center position-relative" style="z-index:2;">
+    <div class="section-tag mx-auto mb-3" style="background:rgba(255,215,0,.15);color:var(--gold);border:1px solid rgba(255,215,0,.3);">Konsultasi Gratis</div>
+    <h2 class="section-title text-white mb-3">Butuh Solusi Cetak untuk Bisnis Anda?</h2>
+    <p class="section-subtitle text-white mb-4" style="opacity:.85;">Hubungi kami sekarang dan dapatkan konsultasi gratis serta penawaran terbaik untuk kebutuhan percetakan Anda.</p>
+    <div class="d-flex flex-wrap gap-3 justify-content-center">
+      <a href="/minta-penawaran" class="btn btn-hero-primary">
+        <i class="bi bi-calculator me-2"></i>Minta Penawaran (RFQ)
+      </a>
+      {% if s and s.whatsapp %}
+      <a href="https://wa.me/{{ s.whatsapp }}?text=Halo%20Surya%20Abadi%2C%20saya%20ingin%20konsultasi%20layanan%20percetakan"
+         target="_blank" rel="noopener noreferrer" class="btn btn-hero-outline">
+        <i class="bi bi-whatsapp me-2"></i>Chat WhatsApp
+      </a>
+      {% endif %}
+      {% if s and s.company_profile_path %}
+      <a href="{{ s.company_profile_path }}" target="_blank" rel="noopener noreferrer"
+         data-track="compro_download" class="btn btn-hero-outline">
+        <i class="bi bi-file-earmark-pdf-fill me-2"></i>Company Profile (PDF)
+      </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+</main>
+
+{% include 'partials/_footer.html' %}
+{% endblock %}

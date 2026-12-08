@@ -1,0 +1,72 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'landing-pages' %}
+{% block title %}Landing Pages (Ads / SEO Pro){% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <p class="text-muted mb-0">Kelola landing page iklan Google Ads / Meta Ads di <code>/lp/&lt;slug&gt;</code> beserta statistik klik.</p>
+  <a href="{{ url_for('admin_landing_page_create') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>Buat Landing Page
+  </a>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover admin-table mb-0">
+        <thead>
+          <tr><th>#</th><th>Judul &amp; URL</th><th>Performa (Views / WA / Tel)</th><th>Tracking</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+          {% if not pages %}
+          <tr><td colspan="6" class="text-center text-muted py-4">Belum ada landing page dinamis. <a href="{{ url_for('admin_landing_page_create') }}">Buat sekarang</a></td></tr>
+          {% endif %}
+          {% for lp in pages %}
+          {% set v = lp.views_count or 0 %}
+          {% set wa = lp.wa_clicks or 0 %}
+          {% set tel = lp.tel_clicks or 0 %}
+          {% set ctr = (((wa + tel) * 100.0) / v) if v > 0 else 0 %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>
+              <strong>{{ lp.title }}</strong>
+              {% if lp.gallery_category %}<span class="badge bg-light text-dark ms-1">{{ lp.gallery_category }}</span>{% endif %}<br/>
+              <a href="/lp/{{ lp.slug }}" target="_blank" rel="noopener noreferrer" class="small">
+                <code>/lp/{{ lp.slug }}</code> <i class="bi bi-box-arrow-up-right ms-1"></i>
+              </a>
+            </td>
+            <td class="small text-nowrap">
+              <span class="me-2" title="Views"><i class="bi bi-eye text-secondary me-1"></i><strong>{{ v }}</strong></span>
+              <span class="me-2 text-success" title="Klik WhatsApp"><i class="bi bi-whatsapp me-1"></i><strong>{{ wa }}</strong></span>
+              <span class="me-2 text-primary" title="Klik Telepon"><i class="bi bi-telephone me-1"></i><strong>{{ tel }}</strong></span>
+              <span class="badge bg-light text-dark">CTR {{ '%.1f'|format(ctr) }}%</span>
+            </td>
+            <td class="small">
+              {% if lp.ads_conv_wa or lp.ads_conv_tel %}<span class="badge bg-primary-subtle text-primary">G-Ads</span>{% endif %}
+              {% if lp.meta_pixel_id %}<span class="badge bg-info-subtle text-info">Meta Pixel</span>{% endif %}
+              {% if not (lp.ads_conv_wa or lp.ads_conv_tel or lp.meta_pixel_id) %}<span class="text-muted">-</span>{% endif %}
+            </td>
+            <td>
+              {% if lp.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="{{ url_for('admin_landing_page_edit', id=lp.id) }}" class="btn btn-sm btn-outline-primary" aria-label="Edit {{ lp.title }}" title="Edit"><i class="bi bi-pencil"></i></a>
+                <form action="{{ url_for('admin_landing_page_duplicate', id=lp.id) }}" method="post">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Duplikat {{ lp.title }}" title="Duplikat untuk A/B Test"><i class="bi bi-copy"></i></button>
+                </form>
+                <form action="{{ url_for('admin_landing_page_delete', id=lp.id) }}" method="post" onsubmit="return confirm('Hapus landing page ini?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus {{ lp.title }}" title="Hapus"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

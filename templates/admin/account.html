@@ -1,0 +1,54 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'account' %}
+{% block title %}Akun &amp; Password{% endblock %}
+
+{% block content %}
+<div class="admin-card" style="max-width: 600px;">
+  <div class="admin-card-hdr">
+    <h6 class="mb-0"><i class="bi bi-shield-lock-fill me-2 text-primary"></i>Pengaturan Akun &amp; Ganti Password</h6>
+  </div>
+  <div class="admin-card-body">
+    <form action="{{ url_for('admin_account') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+      <div class="mb-3">
+        <label for="accUsername" class="form-label">Username</label>
+        <input type="text" id="accUsername" class="form-control" value="{{ user.username }}" disabled/>
+      </div>
+
+      <div class="mb-3">
+        <label for="accDisplayName" class="form-label">Nama Tampilan</label>
+        <input type="text" id="accDisplayName" name="display_name" class="form-control" value="{{ user.display_name or '' }}" maxlength="200"/>
+      </div>
+
+      <hr class="my-4"/>
+      <p class="small text-muted mb-3">
+        Untuk menyimpan perubahan profil atau mengganti password, masukkan password Anda saat ini.
+        Password baru wajib minimal <strong>10 karakter</strong> dengan kombinasi huruf besar, huruf kecil, angka, dan simbol.
+      </p>
+
+      <div class="mb-3">
+        <label for="currentPassword" class="form-label">Password Saat Ini <span class="text-danger">*</span></label>
+        <input type="password" id="currentPassword" name="current_password" class="form-control" required autocomplete="current-password"/>
+      </div>
+
+      <div class="mb-3">
+        <label for="newPassword" class="form-label">Password Baru <small class="text-muted">(kosongkan jika tidak ingin ganti)</small></label>
+        <input type="password" id="newPassword" name="new_password" class="form-control" minlength="10" autocomplete="new-password"/>
+      </div>
+
+      <div class="mb-4">
+        <label for="confirmPassword" class="form-label">Konfirmasi Password Baru</label>
+        <input type="password" id="confirmPassword" name="confirm_password" class="form-control" minlength="10" autocomplete="new-password"/>
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4">
+          <i class="bi bi-save me-2"></i>Simpan Perubahan
+        </button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

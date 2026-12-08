@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  {% block head %}
+  <title>{{ s.company_name if s else 'Surya Abadi Printing' }} - Jasa Percetakan Jakarta Barat</title>
+  {% endblock %}
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link rel="icon" type="image/png" href="/favicon.png"/>
+  <link rel="shortcut icon" href="/favicon.ico"/>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    .bg-gradient-surya {
+      background: linear-gradient(135deg, #0D2766 0%, #1A3A8F 100%);
+    }
+    .skip-link {
+      position: absolute; left: -9999px; top: 0; z-index: 9999;
+      background: #0D2766; color: #fff; padding: .65rem 1.25rem;
+      font-weight: 700; border-radius: 0 0 8px 0; text-decoration: none;
+    }
+    .skip-link:focus { left: 0; outline: 3px solid #FFD700; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+  {% if s and s.ga_id %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ s.ga_id|urlencode }}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', {{ s.ga_id|tojson }});
+  </script>
+  {% endif %}
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased">
+  <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+  {% block body %}{% endblock %}
+  <script>
+    document.addEventListener('click', function(e) {
+      const a = e.target.closest('a[href]');
+      if (!a || typeof gtag !== 'function') return;
+      const href = a.getAttribute('href') || '';
+      if (href.includes('wa.me/')) {
+        gtag('event', 'whatsapp_click', { event_category: 'engagement', page_path: location.pathname });
+      } else if (href.startsWith('tel:')) {
+        gtag('event', 'phone_click', { event_category: 'engagement', page_path: location.pathname });
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'dashboard' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-images"></i></div>
+      <div><div class="stat-num">{{ counts.banners }}</div><div class="stat-label">Banner Aktif</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon navy"><i class="bi bi-layers-fill"></i></div>
+      <div><div class="stat-num">{{ counts.services }}</div><div class="stat-label">Layanan Aktif</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon teal"><i class="bi bi-camera-fill"></i></div>
+      <div><div class="stat-num">{{ counts.gallery }}</div><div class="stat-label">Foto Galeri</div></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="bi bi-building-fill"></i></div>
+      <div><div class="stat-num">{{ counts.clients }}</div><div class="stat-label">Klien Aktif</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="admin-card">
+      <div class="admin-card-hdr"><h6 class="mb-0"><i class="bi bi-lightning-fill me-2 text-primary"></i>Akses Cepat</h6></div>
+      <div class="admin-card-body">
+        <div class="quick-grid">
+          <a href="/admin/leads"         class="quick-item"><i class="bi bi-inbox-fill"></i><span>Inbox Leads ({{ counts.leads_new }} baru)</span></a>
+          <a href="/admin/landing-pages" class="quick-item"><i class="bi bi-megaphone-fill"></i><span>Landing Pages ({{ counts.landing_pages }})</span></a>
+          <a href="/admin/settings"      class="quick-item"><i class="bi bi-gear-fill"></i><span>Pengaturan</span></a>
+          <a href="/admin/banners"       class="quick-item"><i class="bi bi-images"></i><span>Banner/Hero</span></a>
+          <a href="/admin/services"      class="quick-item"><i class="bi bi-layers-fill"></i><span>Layanan</span></a>
+          <a href="/admin/why"           class="quick-item"><i class="bi bi-shield-check-fill"></i><span>Keunggulan</span></a>
+          <a href="/admin/gallery"       class="quick-item"><i class="bi bi-camera-fill"></i><span>Galeri</span></a>
+          <a href="/admin/clients"       class="quick-item"><i class="bi bi-building-fill"></i><span>Klien</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="admin-card">
+      <div class="admin-card-hdr"><h6 class="mb-0"><i class="bi bi-info-circle-fill me-2 text-primary"></i>Info</h6></div>
+      <div class="admin-card-body">
+        <ul class="info-list list-unstyled mb-0 d-flex flex-column gap-2">
+          <li><i class="bi bi-globe me-2 text-primary"></i><a href="/" target="_blank" rel="noopener noreferrer">Buka Website</a></li>
+          <li><i class="bi bi-check-circle-fill text-success me-2"></i>Website Online</li>
+          <li><i class="bi bi-database me-2 text-secondary"></i>Database: SQLite (WAL)</li>
+          <li><i class="bi bi-shield-lock-fill me-2 text-primary"></i><a href="/admin/account">Kelola Password Admin</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

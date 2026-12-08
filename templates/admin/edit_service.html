@@ -1,0 +1,45 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'services' %}
+{% set is_edit = svc is not none %}
+{% block title %}{{ 'Edit Layanan' if is_edit else 'Tambah Layanan' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3"><a href="/admin/services" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
+<div class="admin-card" style="max-width:700px;">
+  <div class="admin-card-body">
+    <form action="{{ '/admin/services/edit/' ~ svc.id if is_edit else '/admin/services/create' }}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="mb-3"><label class="form-label">Judul Layanan <span class="text-danger">*</span></label>
+        <input type="text" name="title" class="form-control" value="{{ svc.title if is_edit else '' }}" required/></div>
+      <div class="mb-3"><label class="form-label">Sub Judul</label>
+        <input type="text" name="subtitle" class="form-control" value="{{ svc.subtitle if is_edit else '' }}" placeholder="e.g. Layanan unggulan untuk branding"/></div>
+      <div class="mb-3"><label class="form-label">Deskripsi</label>
+        <textarea name="description" class="form-control" rows="4">{{ svc.description if is_edit else '' }}</textarea></div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Nomor Badge <small class="text-muted">(misal: 01, 02)</small></label>
+          <input type="text" name="badge_number" class="form-control" value="{{ svc.badge_number if is_edit else '' }}" placeholder="01"/>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Icon Bootstrap <small class="text-muted">(misal: bi-printer)</small></label>
+          <input type="text" name="icon" class="form-control" value="{{ svc.icon if is_edit else '' }}" placeholder="bi-printer"/>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Gambar Layanan</label>
+        {% if is_edit and svc.image_path %}<div class="mb-2"><img src="{{ svc.image_path }}" style="max-width:100%;max-height:160px;border-radius:8px;" alt="Layanan"/></div>{% endif %}
+        <input type="file" name="image_file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"/>
+        <small class="text-muted">JPG/PNG/WEBP, maks 5MB</small>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label class="form-label">Urutan</label><input type="number" name="sort_order" class="form-control" value="{{ svc.sort_order if is_edit else 0 }}" min="0"/></div>
+        <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input type="checkbox" name="is_active" class="form-check-input" id="isActive" {{ 'checked' if not is_edit or svc.is_active }}/><label class="form-check-label" for="isActive">Aktif</label></div></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>{{ 'Simpan Perubahan' if is_edit else 'Tambah Layanan' }}</button>
+        <a href="/admin/services" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,171 @@
+{% extends 'landing_layout.html' %}
+{% set canon = request.url_root.rstrip('/') ~ '/promo' %}
+
+{% block head %}
+<title>Promo Cetak Kilat &amp; Berkualitas Jakarta Barat | Surya Abadi Printing</title>
+<meta name="description" content="Promo jasa percetakan profesional Surya Abadi Printing Jakarta Barat: Cetak Kilat Digital & Offset Printing, Stiker Vinyl, Brosur, Banner, dan Packaging. Sejak 1987."/>
+<meta name="keywords" content="promo percetakan jakarta barat, jasa cetak kilat jakarta, digital printing jakarta barat, offset printing jakarta, sablon vinyl jakarta, cetak brosur jakarta barat, cetak banner jakarta, percetakan tambora"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="{{ canon }}"/>
+<meta property="og:type"        content="website"/>
+<meta property="og:title"       content="Promo Cetak Kilat &amp; Berkualitas | Surya Abadi Printing"/>
+<meta property="og:description" content="Layanan percetakan profesional sejak 1987 di Jakarta Barat. Vinyl Sticker, Digital Printing, Offset Printing, Brosur, Katalog, dan Packaging."/>
+<meta property="og:url"         content="{{ canon }}"/>
+<meta property="og:site_name"   content="{{ s.company_name if s else 'Surya Abadi Printing' }}"/>
+<meta name="twitter:card"        content="summary_large_image"/>
+<meta name="twitter:title"       content="Promo Cetak Kilat &amp; Berkualitas | Surya Abadi Printing"/>
+{% endblock %}
+
+{% block body %}
+{% set promo_wa = s.whatsapp if s and s.whatsapp else '6281118134900' %}
+{% set promo_tel = phone_href(s.phone1) if s and s.phone1 else '081118134900' %}
+<div class="bg-gray-50 text-gray-800 font-sans">
+
+    <div class="bg-blue-900 text-white text-xs md:text-sm py-2 px-4 sticky top-0 z-50 shadow-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <span class="font-medium flex items-center gap-1">
+                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> Buka Hari Ini (08:00 - 17:00)
+            </span>
+            <div class="flex gap-4">
+                <a href="tel:{{ promo_tel }}" class="hover:underline flex items-center gap-1 text-white">
+                    <i class="fa-solid fa-phone text-blue-300"></i> Hubungi Kami
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <main id="main-content">
+    <header class="bg-white border-b border-gray-100 py-12 px-4 md:py-20">
+        <div class="max-w-4xl mx-auto text-center">
+            <p class="text-xl font-bold text-blue-900 tracking-wide uppercase mb-3">Surya Abadi Printing</p>
+            
+            <h1 class="text-3xl md:text-5xl font-extrabold text-gray-950 leading-tight mb-4">
+                Cetak Kilat, Hasil Akurat &amp; <span class="text-blue-600">Harga Bersahabat</span>
+            </h1>
+            
+            <p class="text-base md:text-xl text-gray-600 max-w-2xl mx-auto mb-8">
+                Melayani cetak digital &amp; offset untuk kebutuhan bisnis, promosi, dan event Anda. File siap, langsung naik cetak hari ini!
+            </p>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4 max-w-md mx-auto">
+                <a href="https://wa.me/{{ promo_wa }}?text=Halo%20Surya%20Abadi%20Printing%2C%20saya%20mau%20tanya%20soal%20jasa%20cetaknya" 
+                   target="_blank" rel="noopener noreferrer"
+                   class="flex items-center justify-center gap-3 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5"
+                   style="background-color: #15803D;">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i>
+                    <span>Chat WhatsApp (Fast Respon)</span>
+                </a>
+                
+                <a href="tel:{{ promo_tel }}" 
+                   class="flex items-center justify-center gap-3 bg-blue-700 hover:bg-blue-800 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>Telepon Sekarang</span>
+                </a>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-6 mt-8 text-sm text-gray-600 font-medium">
+                <span><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> Bisa Cetak Satuan / Partai Besar</span>
+                <span><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> Gratis Konsultasi File</span>
+                <span><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> Kirim ke Seluruh Indonesia</span>
+            </div>
+        </div>
+    </header>
+
+    <section class="py-16 px-4 max-w-6xl mx-auto">
+        <h2 class="text-2xl font-bold text-center text-gray-900 mb-2">Layanan Cetak Populer Kami</h2>
+        <p class="text-gray-600 text-center mb-10">Pilih kebutuhan cetak Anda dan konsultasikan spesifikasinya langsung dengan admin kami</p>
+        
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs text-center">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-address-card"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-1">Kartu Nama &amp; Brosur</h3>
+                <p class="text-xs text-gray-600">Bahan premium, potong rapi, cetak tajam.</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs text-center">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-scroll"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-1">Banner &amp; Spanduk</h3>
+                <p class="text-xs text-gray-600">Cetak outdoor &amp; indoor segala ukuran, bahan tebal.</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs text-center">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-1">Kemasan &amp; Dus Produk</h3>
+                <p class="text-xs text-gray-600">Custom box makanan, kosmetik, atau hardbox.</p>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-gray-100 shadow-xs text-center">
+                <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-xl">
+                    <i class="fa-solid fa-book-open"></i>
+                </div>
+                <h3 class="font-bold text-gray-900 mb-1">Buku, Kalender &amp; Agenda</h3>
+                <p class="text-xs text-gray-600">Jilid spiral, hard cover, cetak partai besar.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-blue-50 py-16 px-4">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl font-bold text-center text-gray-900 mb-10">Cetak Mudah Tanpa Ribet, Cukup 3 Langkah</h2>
+            <div class="grid md:grid-cols-3 gap-8 text-center relative">
+                <div class="relative z-10">
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">1</div>
+                    <h3 class="font-bold text-gray-900 mb-1">Kirim File / Konsep</h3>
+                    <p class="text-sm text-gray-600">Hubungi kami via WA, kirim file desain Anda atau konsultasikan konsepnya.</p>
+                </div>
+                <div>
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">2</div>
+                    <h3 class="font-bold text-gray-900 mb-1">Konfirmasi &amp; Pembayaran</h3>
+                    <p class="text-sm text-gray-600">Kami cek kelayakan file, kalkulasi harga terbaik, dan konfirmasi pesanan.</p>
+                </div>
+                <div>
+                    <div class="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">3</div>
+                    <h3 class="font-bold text-gray-900 mb-1">Proses Cetak &amp; Kirim</h3>
+                    <p class="text-sm text-gray-600">Pesanan Anda langsung diproduksi dengan mesin terbaik dan siap dikirim/diambil.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-16 px-4 max-w-4xl mx-auto">
+        <div class="bg-gray-950 text-white rounded-2xl p-8 md:p-12 shadow-xl flex flex-col md:flex-row gap-8 items-center">
+            <div class="flex-1">
+                <span class="text-blue-400 font-bold text-xs tracking-wider uppercase">Surya Abadi Printing</span>
+                <h2 class="text-2xl md:text-3xl font-bold mt-2 mb-4">Punya Kebutuhan Cetak Custom atau Urgent?</h2>
+                <p class="text-gray-300 text-sm md:text-base leading-relaxed">
+                    Kami memahami bahwa dalam bisnis, waktu adalah uang. Hubungi tim admin kami sekarang untuk mendapatkan estimasi harga tercepat dan slot produksi prioritas.
+                </p>
+            </div>
+            <div class="w-full md:w-auto flex flex-col gap-3">
+                <a href="https://wa.me/{{ promo_wa }}?text=Halo%20Surya%20Abadi%20Printing%2C%20saya%20mau%20tanya%20soal%20jasa%20cetaknya" target="_blank" rel="noopener noreferrer" class="text-white font-bold px-6 py-3 rounded-lg text-center shadow-md flex items-center justify-center gap-2" style="background-color: #15803D;">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Tanya Admin via WA
+                </a>
+                <a href="tel:{{ promo_tel }}" class="bg-white hover:bg-gray-100 text-gray-900 font-bold px-6 py-3 rounded-lg text-center shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-phone text-blue-600"></i> Hubungi Lewat Telepon
+                </a>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <footer class="bg-gray-100 py-8 px-4 border-t border-gray-200 text-center text-xs text-gray-600">
+        <p>{{ s.footer_copyright if s and s.footer_copyright else '© ' ~ current_year ~ ' Surya Abadi Printing. All Rights Reserved.' }}</p>
+        <p class="mt-1">{{ s.address if s and s.address else 'Duri Selatan 8 No.9 RT/RW 10/06, Kel. Duri Selatan, Kec. Tambora, Jakarta Barat 11270' }}</p>
+    </footer>
+
+    <!-- STICKY BOTTOM SPACES FOR MOBILE (Sangat Ampuh untuk Ads HP) -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2 flex gap-2 z-50 shadow-2xl">
+        <a href="tel:{{ promo_tel }}" class="flex-1 bg-blue-700 text-white font-bold py-3 px-4 rounded-xl text-center text-sm flex items-center justify-center gap-2 shadow-md">
+            <i class="fa-solid fa-phone"></i> Telepon
+        </a>
+        <a href="https://wa.me/{{ promo_wa }}?text=Halo%20Surya%20Abadi%20Printing%2C%20saya%20mau%20tanya%20soal%20jasa%20cetaknya" target="_blank" rel="noopener noreferrer" class="flex-1 text-white font-bold py-3 px-4 rounded-xl text-center text-sm flex items-center justify-center gap-2 shadow-md" style="background-color: #15803D;">
+            <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
+        </a>
+    </div>
+    <!-- Spacer khusus mobile agar konten bawah tidak tertutup sticky button -->
+    <div class="h-16 md:hidden"></div>
+</div>
+{% endblock %}

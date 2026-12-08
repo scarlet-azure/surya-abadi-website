@@ -1,0 +1,40 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'faqs' %}
+{% block title %}Kelola FAQ Percetakan{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0">Kelola pertanyaan umum di halaman <code>/layanan</code> (otomatis menjadi Schema FAQPage SEO).</p>
+  <a href="{{ url_for('admin_faq_create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah FAQ</a>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover admin-table mb-0">
+        <thead><tr><th>#</th><th>Pertanyaan &amp; Jawaban</th><th>Status</th><th>Urutan</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% if not faqs %}<tr><td colspan="5" class="text-center text-muted py-4">Belum ada FAQ.</td></tr>{% endif %}
+          {% for f in faqs %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ f.question }}</strong><br/><small class="text-muted">{{ f.answer[:110] }}{% if f.answer|length > 110 %}…{% endif %}</small></td>
+            <td>{% if f.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td>
+            <td>{{ f.sort_order }}</td>
+            <td>
+              <div class="d-flex gap-2">
+                <a href="{{ url_for('admin_faq_edit', id=f.id) }}" class="btn btn-sm btn-outline-primary" aria-label="Edit FAQ"><i class="bi bi-pencil"></i></a>
+                <form action="{{ url_for('admin_faq_delete', id=f.id) }}" method="post" onsubmit="return confirm('Hapus FAQ ini?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                  <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus FAQ"><i class="bi bi-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

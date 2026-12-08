@@ -1,0 +1,33 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'clients' %}
+{% set is_edit = client is not none %}
+{% block title %}{{ 'Edit Klien' if is_edit else 'Tambah Klien' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3"><a href="/admin/clients" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
+<div class="admin-card" style="max-width:600px;">
+  <div class="admin-card-body">
+    <form action="{{ '/admin/clients/edit/' ~ client.id if is_edit else '/admin/clients/create' }}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="mb-3"><label class="form-label">Nama Klien <span class="text-danger">*</span></label>
+        <input type="text" name="name" class="form-control" value="{{ client.name if is_edit else '' }}" required/></div>
+      <div class="mb-3"><label class="form-label">Website URL <small class="text-muted">(opsional)</small></label>
+        <input type="url" name="website_url" class="form-control" value="{{ client.website_url if is_edit else '' }}" placeholder="https://..."/></div>
+      <div class="mb-3">
+        <label class="form-label">Logo Klien <small class="text-muted">(opsional)</small></label>
+        {% if is_edit and client.image_path %}<div class="mb-2"><img src="{{ client.image_path }}" style="max-height:80px;max-width:200px;object-fit:contain;border-radius:6px;" alt="{{ client.name }}"/></div>{% endif %}
+        <input type="file" name="image_file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"/>
+        <small class="text-muted">PNG/WEBP transparan lebih baik, maks 5MB</small>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label class="form-label">Urutan</label><input type="number" name="sort_order" class="form-control" value="{{ client.sort_order if is_edit else 0 }}" min="0"/></div>
+        <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input type="checkbox" name="is_active" class="form-check-input" id="isActive" {{ 'checked' if not is_edit or client.is_active }}/><label class="form-check-label" for="isActive">Aktif</label></div></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>{{ 'Simpan Perubahan' if is_edit else 'Tambah Klien' }}</button>
+        <a href="/admin/clients" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

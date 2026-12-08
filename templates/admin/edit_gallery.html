@@ -1,0 +1,376 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'gallery' %}
+{% set is_edit = item is not none %}
+{% block title %}{{ 'Edit Foto' if is_edit else 'Tambah Produk Sekaligus' }}{% endblock %}
+
+{% block content %}
+<style>
+  .preview-container {
+    width: 100%;
+    max-width: 400px;
+    height: 250px !important;
+    max-height: 250px !important;
+    overflow: hidden !important;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  
+  #image-preview {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* Style untuk kotak/card per produk agar lebih rapi */
+  .upload-row {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .dynamic-preview {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    background-color: #fff;
+  }
+</style>
+
+<div class="mb-3">
+  <a href="/admin/gallery" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Kembali
+  </a>
+</div>
+
+<div class="admin-card" style="max-width:850px;">
+  <div class="admin-card-body">
+    <form id="gallery-form" action="{{ url_for('admin_gallery_edit', id=item.id) if is_edit else url_for('admin_gallery_create') }}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      
+      {% if is_edit %}
+        <div class="mb-3">
+          <label class="form-label">Gambar</label>
+          <div class="mb-2 preview-container {% if not item.image_path %}d-none{% endif %}" id="image-preview-box">
+            <img src="{{ gallery_view_url(item.image_path) }}" id="image-preview" alt="Preview Foto"/>
+          </div>
+          <input type="file" name="image_file" id="input-image" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"/>
+        </div>
+
+        {% if item.image_path %}
+        <div class="mb-3 d-flex flex-wrap gap-2">
+          <a href="{{ url_for('admin_gallery_crop', id=item.id) }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-crop me-1"></i>Atur Fokus Frame
+          </a>
+          <a href="{{ url_for('admin_gallery_image_editor', id=item.id) }}" class="btn btn-sm btn-outline-warning">
+            <i class="bi bi-sliders me-1"></i>Edit Visual &amp; Rotasi Foto
+          </a>
+          <button type="submit"
+                  formaction="{{ url_for('admin_gallery_enhance', id=item.id) }}"
+                  formmethod="POST"
+                  formenctype="application/x-www-form-urlencoded"
+                  class="btn btn-sm btn-outline-success"
+                  onclick="return confirm('Terapkan Auto-Enhance (kontras, warna & ketajaman) pada foto ini?')">
+            <i class="bi bi-stars me-1"></i>1-Klik Auto-Enhance
+          </button>
+          <button type="submit"
+                  formaction="{{ url_for('admin_gallery_watermark', id=item.id) }}"
+                  formmethod="POST"
+                  formenctype="application/x-www-form-urlencoded"
+                  class="btn btn-sm btn-outline-dark"
+                  onclick="return confirm('Tempelkan watermark Surya Abadi Printing di pojok foto ini?')">
+            <i class="bi bi-shield-check me-1"></i>Tempel Watermark
+          </button>
+        </div>
+        {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label">Judul Foto</label>
+          <input type="text" name="title" class="form-control" value="{{ item.title }}" placeholder="e.g. Cetak Sticker Vinyl"/>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Deskripsi Foto <small class="text-muted">(opsional)</small></label>
+          <textarea name="description" class="form-control" rows="3">{{ item.description }}</textarea>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label">Kategori <small class="text-muted">(opsional)</small></label>
+          <input type="text" name="category" class="form-control" value="{{ item.category }}" placeholder="e.g. Sticker, Banner"/>
+        </div>
+        
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label class="form-label">Urutan</label>
+            <input type="number" name="sort_order" class="form-control" value="{{ item.sort_order }}" min="0"/>
+          </div>
+          <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check mb-2">
+              <input type="checkbox" name="is_active" class="form-check-input" id="isActive" {{ 'checked' if item.is_active }}/>
+              <label class="form-check-label" for="isActive">Aktif</label>
+            </div>
+          </div>
+        </div>
+      
+      {% else %}
+        <div class="mb-3">
+          <label class="form-label d-flex justify-content-between align-items-center mb-2">
+            <strong class="fs-5">Daftar Input Produk Baru <span class="text-danger">*</span></strong>
+            <button type="button" id="btn-add-row" class="btn btn-success">
+              <i class="bi bi-plus-circle me-1"></i>Tambah Produk Lebih Banyak
+            </button>
+          </label>
+          <div class="d-flex flex-wrap gap-4 p-3 mb-3 rounded-3 bg-light border">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="auto_enhance" id="chkAutoEnhance"/>
+              <label class="form-check-label small fw-semibold" for="chkAutoEnhance">
+                <i class="bi bi-stars text-success me-1"></i>Auto-Enhance Foto HP (cerah, tajam &amp; warna hidup)
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="apply_watermark" id="chkWatermark"/>
+              <label class="form-check-label small fw-semibold" for="chkWatermark">
+                <i class="bi bi-shield-check text-primary me-1"></i>Tempel Watermark Halus "Surya Abadi Printing"
+              </label>
+            </div>
+          </div>
+          
+          <div id="dynamic-upload-container" class="d-flex flex-column gap-4">
+            <div class="upload-row dynamic-item">
+              <div class="row g-3">
+                
+                <div class="col-md-3 d-flex flex-column align-items-center justify-content-start gap-2">
+                  <div class="dynamic-preview d-flex align-items-center justify-content-center text-muted small text-center p-2">
+                    Belum ada<br>foto produk
+                  </div>
+                  <button type="button" class="btn btn-sm btn-outline-danger btn-remove-row w-100 mt-2" disabled>
+                    <i class="bi bi-trash me-1"></i>Hapus Baris Ini
+                  </button>
+                </div>
+                
+                <div class="col-md-9">
+                  <div class="row g-3">
+                    <div class="col-md-6">
+                      <label class="form-label small fw-bold">File Foto Produk</label>
+                      <input type="file" name="image_files[]" class="form-control dynamic-input-file" accept="image/png,image/jpeg,image/webp,image/gif" required />
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label small fw-bold">Nama/Judul Produk</label>
+                      <input type="text" name="image_titles[]" class="form-control" placeholder="Kosongkan untuk otomatis nama file" />
+                    </div>
+                    <div class="col-12">
+                      <label class="form-label small fw-bold">Deskripsi Produk</label>
+                      <textarea name="image_descriptions[]" class="form-control" rows="2" placeholder="Detail informasi spek produk..."></textarea>
+                    </div>
+                    <div class="col-md-5">
+                      <label class="form-label small fw-bold">Kategori</label>
+
+                      <div class="category-select-wrapper">
+                        <div class="input-group">
+                          <select class="form-select dynamic-category-select">
+                            <option value="">-- Pilih Kategori --</option>
+                            {% for cat in categories_list %}
+                              <option value="{{ cat }}">{{ cat }}</option>
+                            {% endfor %}
+                            <option value="__NEW__" class="text-primary fw-bold">+ Tambah Kategori Baru...</option>
+                          </select>
+                          <button type="button" class="btn btn-outline-secondary btn-toggle-cat-input" title="Ketik Kategori Baru">
+                            <i class="bi bi-plus-lg"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                      <input type="text" name="image_categories[]" class="form-control dynamic-category-input d-none mt-2" placeholder="Tulis kategori baru di sini..." />
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-bold">Urutan Tampil</label>
+                      <input type="number" name="image_sort_orders[]" class="form-control dynamic-sort-order" value="{{ next_order if not is_edit else 0 }}" min="0" />
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end pb-2">
+                      <div class="form-check">
+                        <input type="hidden" name="image_is_actives[]" class="hidden-active" value="1">
+                        <input type="checkbox" class="form-check-input dynamic-checkbox-active" checked />
+                        <label class="form-check-label small fw-bold">Aktif</label>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endif %}
+      
+      <div class="mt-4 pt-3 border-top d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-5 btn-lg">
+          <i class="bi bi-cloud-arrow-up-fill me-2"></i>{{ 'Simpan Perubahan' if is_edit else 'Upload & Simpan Semua Produk' }}
+        </button>
+        <a href="/admin/gallery" class="btn btn-lg btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  {% if is_edit %}
+    // Logika Edit Single
+    const inputImage = document.getElementById('input-image');
+    const imagePreview = document.getElementById('image-preview');
+    const previewBox = document.getElementById('image-preview-box');
+
+    inputImage.addEventListener('change', function (e) {
+      const files = e.target.files;
+      if (files && files.length > 0) {
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          imagePreview.src = event.target.result;
+          previewBox.classList.remove('d-none');
+        };
+        reader.readAsDataURL(files[0]);
+      }
+    });
+  {% else %}
+    // Logika Upload Batch (Banyak sekaligus)
+    const container = document.getElementById('dynamic-upload-container');
+    const btnAddRow = document.getElementById('btn-add-row');
+
+    function updateRemoveButtonStatus() {
+      const rows = container.querySelectorAll('.dynamic-item');
+      rows.forEach(row => {
+        const btnRemove = row.querySelector('.btn-remove-row');
+        if (rows.length === 1) {
+          btnRemove.setAttribute('disabled', 'disabled');
+        } else {
+          btnRemove.removeAttribute('disabled');
+        }
+      });
+    }
+
+    function attachRowListeners(row) {
+      const inputFile = row.querySelector('.dynamic-input-file');
+      const previewDiv = row.querySelector('.dynamic-preview');
+      const checkbox = row.querySelector('.dynamic-checkbox-active');
+      const hiddenInput = row.querySelector('.hidden-active');
+      
+      const catSelect = row.querySelector('.dynamic-category-select');
+      const catInput = row.querySelector('.dynamic-category-input');
+      const btnToggleCat = row.querySelector('.btn-toggle-cat-input');
+
+      // 1. Render Preview Gambar
+      inputFile.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(event) {
+            previewDiv.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = event.target.result;
+            img.className = 'w-100 h-100';
+            img.style.objectFit = 'cover';
+            img.style.borderRadius = '6px';
+            previewDiv.appendChild(img);
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+
+      // 2. Handler Nilai Checkbox Array
+      checkbox.addEventListener('change', function() {
+        hiddenInput.value = checkbox.checked ? "1" : "0";
+      });
+
+      // 3. Sinkronisasi Kategori Dropdown ke Input Asli
+      catSelect.addEventListener('change', function() {
+        if (this.value === "__NEW__") {
+          catInput.classList.remove('d-none');
+          catInput.value = "";
+          catInput.focus();
+        } else {
+          catInput.classList.add('d-none');
+          catInput.value = this.value; // Set input text sesuai dropdown
+        }
+      });
+
+      // Update nilai input jika user mengetik di input manual kategori baru
+      catInput.addEventListener('input', function() {
+        // Memastikan value ter-update ke array form
+      });
+
+      // 4. Aksi Tombol Manual (+) Kategori Baru
+      btnToggleCat.addEventListener('click', function() {
+        if (catInput.classList.contains('d-none')) {
+          catSelect.value = "__NEW__";
+          catInput.classList.remove('d-none');
+          catInput.value = "";
+          catInput.focus();
+        } else {
+          catSelect.value = "";
+          catInput.classList.add('d-none');
+          catInput.value = "";
+        }
+      });
+    }
+
+    // Inisialisasi baris pertama saat form dimuat
+    document.querySelectorAll('.dynamic-item').forEach(row => {
+      attachRowListeners(row);
+    });
+
+    // Aksi Tambah Baris Baru
+    btnAddRow.addEventListener('click', function() {
+      const currentRows = container.querySelectorAll('.dynamic-item');
+      const lastRow = currentRows[currentRows.length - 1];
+      const lastOrderValue = parseInt(lastRow.querySelector('.dynamic-sort-order').value) || 0;
+
+      const template = container.querySelector('.dynamic-item').cloneNode(true);
+      
+      // Reset data input form bawaan di baris baru
+      template.querySelector('.dynamic-input-file').value = '';
+      template.querySelector('input[name="image_titles[]"]').value = '';
+      template.querySelector('textarea[name="image_descriptions[]"]').value = '';
+      
+      // Reset Dropdown & Input Kategori ke kondisi awal
+      const newSelect = template.querySelector('.dynamic-category-select');
+      const newInput = template.querySelector('.dynamic-category-input');
+      newSelect.value = "";
+      newInput.value = "";
+      newInput.classList.add('d-none');
+
+      // Set nilai urutan otomatis (+1)
+      template.querySelector('.dynamic-sort-order').value = lastOrderValue + 1;
+      
+      const cb = template.querySelector('.dynamic-checkbox-active');
+      const hid = template.querySelector('.hidden-active');
+      cb.checked = true;
+      hid.value = "1";
+      
+      template.querySelector('.dynamic-preview').innerHTML = 'Belum ada<br>foto produk';
+      
+      container.appendChild(template);
+      attachRowListeners(template);
+      updateRemoveButtonStatus();
+    });
+
+    // Aksi Hapus Baris Terpilih
+    container.addEventListener('click', function(e) {
+      const btnRemove = e.target.closest('.btn-remove-row');
+      if (btnRemove) {
+        const row = btnRemove.closest('.dynamic-item');
+        row.remove();
+        updateRemoveButtonStatus();
+      }
+    });
+  {% endif %}
+</script>
+{% endblock %}

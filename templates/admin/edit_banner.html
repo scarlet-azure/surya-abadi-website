@@ -1,0 +1,41 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'banners' %}
+{% set is_edit = banner is not none %}
+{% block title %}{{ 'Edit Banner' if is_edit else 'Tambah Banner' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3"><a href="/admin/banners" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
+<div class="admin-card" style="max-width:700px;">
+  <div class="admin-card-body">
+    <form action="{{ '/admin/banners/edit/' ~ banner.id if is_edit else '/admin/banners/create' }}" method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="mb-3"><label class="form-label">Judul Banner <span class="text-danger">*</span></label>
+        <input type="text" name="title" class="form-control" value="{{ banner.title if is_edit else '' }}" required/></div>
+      <div class="mb-3"><label class="form-label">Subtitle</label>
+        <textarea name="subtitle" class="form-control" rows="2">{{ banner.subtitle if is_edit else '' }}</textarea></div>
+      <div class="mb-3"><label class="form-label">Badge Text <small class="text-muted">(opsional, misal: Percetakan Terpercaya)</small></label>
+        <input type="text" name="badge_text" class="form-control" value="{{ banner.badge_text if is_edit else '' }}"/></div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6"><label class="form-label">Tombol 1 - Teks</label><input type="text" name="btn_text" class="form-control" value="{{ banner.btn_text if is_edit else '' }}" placeholder="e.g. Lihat Layanan"/></div>
+        <div class="col-md-6"><label class="form-label">Tombol 1 - URL</label><input type="text" name="btn_url" class="form-control" value="{{ banner.btn_url if is_edit else '' }}" placeholder="#layanan"/></div>
+        <div class="col-md-6"><label class="form-label">Tombol 2 - Teks</label><input type="text" name="btn_text2" class="form-control" value="{{ banner.btn_text2 if is_edit else '' }}" placeholder="e.g. Hubungi Kami"/></div>
+        <div class="col-md-6"><label class="form-label">Tombol 2 - URL</label><input type="text" name="btn_url2" class="form-control" value="{{ banner.btn_url2 if is_edit else '' }}" placeholder="#kontak"/></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Gambar Banner</label>
+        {% if is_edit and banner.image_path %}<div class="mb-2"><img src="{{ banner.image_path }}" style="max-width:100%;max-height:180px;border-radius:8px;" alt="Banner"/></div>{% endif %}
+        <input type="file" name="image_file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"/>
+        <small class="text-muted">Disarankan 1920×700px, maks 5MB</small>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label class="form-label">Urutan Tampil</label><input type="number" name="sort_order" class="form-control" value="{{ banner.sort_order if is_edit else 0 }}" min="0"/></div>
+        <div class="col-md-6 d-flex align-items-end"><div class="form-check mb-2"><input type="checkbox" name="is_active" class="form-check-input" id="isActive" {{ 'checked' if not is_edit or banner.is_active }}/><label class="form-check-label" for="isActive">Aktif</label></div></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>{{ 'Simpan Perubahan' if is_edit else 'Tambah Banner' }}</button>
+        <a href="/admin/banners" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

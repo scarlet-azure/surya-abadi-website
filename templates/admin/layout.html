@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Admin{% endblock %} — Surya Abadi CMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="/static/css/admin.css"/>
+  <link rel="icon" type="image/png" href="/favicon.png"/>
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div id="sbOverlay" aria-hidden="true"></div>
+
+<!-- Sidebar -->
+<nav id="adminSidebar" aria-label="Menu Admin">
+  <div class="sb-brand">
+    <div class="brand-icon"><i class="bi bi-printer-fill"></i></div>
+    <div class="brand-name">Surya Abadi</div>
+    <div class="brand-sub">CMS Panel</div>
+  </div>
+  <div class="sb-nav">
+    <div class="nav-section">Menu</div>
+    <a href="/admin/dashboard" class="nav-link {{ 'active' if active_menu == 'dashboard' }}"><i class="bi bi-grid-1x2-fill"></i>Dashboard</a>
+    <a href="/admin/leads"     class="nav-link {{ 'active' if active_menu == 'leads' }}"><i class="bi bi-inbox-fill"></i>Inbox Leads{% if new_leads_count %}<span class="badge bg-danger ms-auto">{{ new_leads_count }}</span>{% endif %}</a>
+    <div class="nav-section">Konten</div>
+    <a href="/admin/settings"  class="nav-link {{ 'active' if active_menu == 'settings' }}"><i class="bi bi-gear-fill"></i>Pengaturan Umum</a>
+    <a href="/admin/banners"   class="nav-link {{ 'active' if active_menu == 'banners' }}"><i class="bi bi-images"></i>Banner / Hero</a>
+    <a href="/admin/services"  class="nav-link {{ 'active' if active_menu == 'services' }}"><i class="bi bi-layers-fill"></i>Layanan &amp; Produk</a>
+    <a href="/admin/why"       class="nav-link {{ 'active' if active_menu == 'why' }}"><i class="bi bi-patch-check-fill"></i>Kenapa Pilih Kami</a>
+    <a href="/admin/gallery"   class="nav-link {{ 'active' if active_menu == 'gallery' }}"><i class="bi bi-camera-fill"></i>Foto Galeri</a>
+    <a href="/admin/clients"   class="nav-link {{ 'active' if active_menu == 'clients' }}"><i class="bi bi-building-fill"></i>Klien</a>
+    <a href="/admin/faqs"      class="nav-link {{ 'active' if active_menu == 'faqs' }}"><i class="bi bi-question-circle-fill"></i>FAQ Percetakan</a>
+    <a href="/admin/testimonials" class="nav-link {{ 'active' if active_menu == 'testimonials' }}"><i class="bi bi-chat-quote-fill"></i>Testimoni Klien</a>
+    <a href="/admin/landing-pages" class="nav-link {{ 'active' if active_menu == 'landing-pages' }}"><i class="bi bi-megaphone-fill"></i>Landing Pages</a>
+    <div class="nav-section">Keamanan</div>
+    <a href="/admin/security"  class="nav-link {{ 'active' if active_menu == 'security' }}"><i class="bi bi-database-down"></i>Audit Log &amp; Backup</a>
+    <a href="/admin/account"   class="nav-link {{ 'active' if active_menu == 'account' }}"><i class="bi bi-shield-lock-fill"></i>Akun &amp; Password</a>
+  </div>
+  <div class="sb-footer">
+    <form action="/admin/logout" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <button type="submit" class="sb-logout-btn"><i class="bi bi-box-arrow-left"></i>Logout</button>
+    </form>
+    <div class="mt-2"><a href="/" target="_blank" rel="noopener noreferrer" class="nav-link" style="font-size:.8rem;"><i class="bi bi-globe"></i>Lihat Website</a></div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div id="adminContent">
+  <header id="adminTopbar">
+    <button id="sbToggle" type="button" aria-label="Toggle Sidebar"><i class="bi bi-list"></i></button>
+    <div class="topbar-title">{{ self.title() }}</div>
+    {% set display_user = session.get('admin_name') or session.get('admin_username') or 'Admin' %}
+    <div class="topbar-user">
+      <div class="avatar" aria-hidden="true">{{ display_user[0]|upper }}</div>
+      <span>{{ display_user }}</span>
+    </div>
+  </header>
+
+  {% if session.get('weak_password_warning') and active_menu != 'account' %}
+  <div class="flash-msgs">
+    <div class="alert alert-danger py-2 d-flex align-items-center justify-content-between flex-wrap gap-2" role="alert">
+      <span><i class="bi bi-shield-exclamation me-2"></i><strong>Peringatan Keamanan:</strong> Password default masih digunakan. Segera ubah password Anda!</span>
+      <a href="/admin/account" class="btn btn-sm btn-danger">Ganti Password Sekarang</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="flash-msgs">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show py-2" role="alert">
+        <i class="bi {{ 'bi-check-circle-fill' if cat == 'success' else 'bi-exclamation-triangle-fill' }} me-2"></i>{{ msg }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <main id="mainContent">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.14.8/dist/cdn.min.js" defer></script>
+<script src="/static/js/admin.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

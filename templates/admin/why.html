@@ -1,0 +1,38 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'why' %}
+{% block title %}Kenapa Pilih Kami{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <p class="text-muted mb-0">Kelola poin keunggulan yang ditampilkan di section "Kenapa Pilih Kami".</p>
+  <a href="/admin/why/create" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Poin</a>
+</div>
+<div class="admin-card">
+  <div class="admin-card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover admin-table mb-0">
+        <thead><tr><th>#</th><th>Icon</th><th>Judul</th><th>Status</th><th>Urutan</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% if not why_items %}<tr><td colspan="6" class="text-center text-muted py-4">Belum ada poin keunggulan.</td></tr>{% endif %}
+          {% for w in why_items %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><i class="bi {{ w.icon or 'bi-check-circle' }} fs-4 text-primary"></i></td>
+            <td><strong>{{ w.title }}</strong>{% if w.description %}<br/><small class="text-muted">{{ w.description[:70] }}{% if w.description|length > 70 %}…{% endif %}</small>{% endif %}</td>
+            <td>{% if w.is_active %}<span class="badge bg-success">Aktif</span>{% else %}<span class="badge bg-secondary">Nonaktif</span>{% endif %}</td>
+            <td>{{ w.sort_order }}</td>
+            <td><div class="d-flex gap-2">
+              <a href="/admin/why/edit/{{ w.id }}" class="btn btn-sm btn-outline-primary" aria-label="Edit keunggulan {{ w.title }}" title="Edit"><i class="bi bi-pencil"></i></a>
+              <form action="/admin/why/delete/{{ w.id }}" method="post" onsubmit="return confirm('Hapus poin ini?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Hapus keunggulan {{ w.title }}" title="Hapus"><i class="bi bi-trash"></i></button>
+              </form>
+            </div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

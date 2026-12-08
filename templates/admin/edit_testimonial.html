@@ -1,0 +1,45 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'testimonials' %}
+{% set is_edit = t is not none %}
+{% block title %}{{ 'Edit Testimoni' if is_edit else 'Tambah Testimoni' }}{% endblock %}
+
+{% block content %}
+<div class="mb-3"><a href="{{ url_for('admin_testimonials') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Kembali</a></div>
+<div class="admin-card" style="max-width: 640px;">
+  <div class="admin-card-body">
+    <form action="{{ url_for('admin_testimonial_edit', id=t.id) if is_edit else url_for('admin_testimonial_create') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label for="tName" class="form-label">Nama Klien <span class="text-danger">*</span></label>
+          <input type="text" id="tName" name="client_name" class="form-control" value="{{ t.client_name if is_edit else '' }}" required/>
+        </div>
+        <div class="col-md-6">
+          <label for="tComp" class="form-label">Perusahaan / Jabatan</label>
+          <input type="text" id="tComp" name="company" class="form-control" value="{{ t.company if is_edit else '' }}" placeholder="e.g. Purchasing — PT Contoh"/>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="tQuote" class="form-label">Isi Testimoni <span class="text-danger">*</span></label>
+        <textarea id="tQuote" name="quote" class="form-control" rows="4" required>{{ t.quote if is_edit else '' }}</textarea>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <label for="tRating" class="form-label">Rating</label>
+          <select id="tRating" name="rating" class="form-select">
+            {% for r in [5, 4, 3, 2, 1] %}
+            <option value="{{ r }}" {{ 'selected' if (t.rating if is_edit else 5) == r }}>{{ r }} Bintang</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4"><label for="tOrd" class="form-label">Urutan</label><input type="number" id="tOrd" name="sort_order" class="form-control" value="{{ t.sort_order if is_edit else 0 }}" min="0"/></div>
+        <div class="col-md-4 d-flex align-items-end"><div class="form-check mb-2"><input type="checkbox" name="is_active" class="form-check-input" id="tActive" {{ 'checked' if not is_edit or t.is_active }}/><label class="form-check-label" for="tActive">Aktif</label></div></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>Simpan</button>
+        <a href="{{ url_for('admin_testimonials') }}" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    container_name: suryaabadiprinting_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      - COOKIE_SECURE=true
+      - TRUST_PROXY_COUNT=1
+      - TEMPLATES_AUTO_RELOAD=false
+      - GUNICORN_WORKERS=${GUNICORN_WORKERS:-2}
+      - GUNICORN_THREADS=${GUNICORN_THREADS:-2}
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./instance:/app/instance
+      - ./protected:/app/protected
+      - ./static/uploads:/app/static/uploads
+    deploy:
+      resources:
+        limits:
+          memory: 384M
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true

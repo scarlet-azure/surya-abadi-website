@@ -1,0 +1,225 @@
+{% extends 'landing_layout.html' %}
+{% set canon = request.url_root.rstrip('/') ~ '/lp/' ~ lp.slug %}
+{% set lp_wa = s.whatsapp if s and s.whatsapp else '6281118134900' %}
+{% set lp_tel = phone_href(s.phone1) if s and s.phone1 else '0811181349' %}
+{% set wa_msg = (lp.whatsapp_text or ('Halo Surya Abadi Printing, saya tertarik dengan ' ~ lp.title))|urlencode %}
+
+{% block head %}
+<title>{{ lp.title }} | {{ s.company_name if s else 'Surya Abadi Printing' }}</title>
+<meta name="description" content="{{ lp.subheadline or lp.headline or lp.title }}"/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="{{ canon }}"/>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="{{ lp.title }} | Surya Abadi Printing"/>
+<meta property="og:description" content="{{ lp.subheadline or lp.headline or lp.title }}"/>
+<meta property="og:url" content="{{ canon }}"/>
+{% if lp.hero_image_path %}
+<meta property="og:image" content="{{ request.host_url.rstrip('/') }}{{ lp.hero_image_path }}"/>
+{% endif %}
+{% endblock %}
+
+{% block extra_head %}
+{% if lp.meta_pixel_id %}
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+  (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', {{ lp.meta_pixel_id|tojson }});
+  fbq('track', 'PageView');
+</script>
+{% endif %}
+<script>
+  function lpTrackClick(kind) {
+    try {
+      const fd = new FormData();
+      fd.append('event', kind);
+      navigator.sendBeacon({{ ('/lp/' ~ lp.slug ~ '/track')|tojson }}, fd);
+    } catch (e) {}
+    if (typeof gtag === 'function') {
+      {% if lp.ads_conv_wa %}
+      if (kind === 'wa') gtag('event', 'conversion', { send_to: {{ lp.ads_conv_wa|tojson }} });
+      {% endif %}
+      {% if lp.ads_conv_tel %}
+      if (kind === 'tel') gtag('event', 'conversion', { send_to: {{ lp.ads_conv_tel|tojson }} });
+      {% endif %}
+    }
+    if (typeof fbq === 'function') {
+      fbq('track', 'Contact', { channel: kind, landing_page: {{ lp.slug|tojson }} });
+    }
+  }
+</script>
+{% endblock %}
+
+{% block body %}
+<div>
+  <div class="bg-gradient-surya text-white text-xs md:text-sm py-2 px-4 sticky top-0 z-50 shadow-md">
+    <div class="max-w-6xl mx-auto flex justify-between items-center">
+      <span class="font-medium flex items-center gap-2">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        Surya Abadi Printing — Sejak 1987 (08:00 - 17:00)
+      </span>
+      <a href="tel:{{ lp_tel }}" onclick="lpTrackClick('tel')" class="hover:underline flex items-center gap-1 text-white">
+        <i class="fa-solid fa-phone"></i> Hubungi Kami
+      </a>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <header class="bg-white border-b border-gray-100 py-14 px-4 md:py-20">
+      <div class="max-w-5xl mx-auto text-center">
+        <span class="text-blue-700 font-bold text-xs md:text-sm tracking-wider uppercase bg-blue-50 px-3 py-1 rounded-full">
+          {{ s.company_name if s else 'Surya Abadi Printing' }}
+        </span>
+        <h1 class="text-3xl md:text-5xl font-extrabold text-gray-950 leading-tight mt-4 mb-4">
+          {{ lp.headline or lp.title }}
+        </h1>
+        {% if lp.subheadline %}
+        <p class="text-base md:text-xl text-gray-600 max-w-2xl mx-auto mb-8">{{ lp.subheadline }}</p>
+        {% endif %}
+
+        <div class="flex flex-col sm:flex-row justify-center gap-4 max-w-lg mx-auto">
+          <a href="https://wa.me/{{ lp_wa }}?text={{ wa_msg }}" target="_blank" rel="noopener noreferrer"
+             onclick="lpTrackClick('wa')"
+             class="flex items-center justify-center gap-3 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all hover:-translate-y-0.5"
+             style="background-color: #15803D;">
+            <i class="fa-brands fa-whatsapp text-2xl"></i>
+            <span>Tanya Harga via WhatsApp</span>
+          </a>
+          <a href="/minta-penawaran"
+             class="flex items-center justify-center gap-3 bg-blue-800 hover:bg-blue-900 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transition-all hover:-translate-y-0.5">
+            <i class="fa-solid fa-file-invoice"></i>
+            <span>Minta Penawaran</span>
+          </a>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-6 mt-8 text-sm text-gray-600 font-medium">
+          <span><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> Kapasitas 300k–500k Pcs/Bulan</span>
+          <span><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> Pengalaman {{ years_experience }} Tahun</span>
+          <span><i class="fa-solid fa-circle-check text-green-600 mr-1"></i> Kualitas Presisi &amp; Tepat Waktu</span>
+        </div>
+
+        {% if lp.hero_image_path %}
+        <div class="mt-10 max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-xl border border-gray-100">
+          <img src="{{ lp.hero_image_path }}" alt="{{ lp.title }}" class="w-full max-h-96 object-cover"/>
+        </div>
+        {% endif %}
+      </div>
+    </header>
+
+    {% if benefits %}
+    <section class="py-14 px-4 max-w-6xl mx-auto">
+      <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-10">Keunggulan Layanan Kami</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for b_title, b_desc in benefits %}
+        <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
+          <div class="w-10 h-10 bg-blue-50 text-blue-700 rounded-full flex items-center justify-center mb-3">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h3 class="font-bold text-lg text-gray-900 mb-1">{{ b_title }}</h3>
+          {% if b_desc %}<p class="text-sm text-gray-600">{{ b_desc }}</p>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if lp_gallery %}
+    <section class="py-14 bg-white px-4 border-t border-gray-100">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-2xl md:text-3xl font-bold text-center text-gray-900 mb-2">Contoh Hasil Produksi ({{ lp.gallery_category }})</h2>
+        <p class="text-sm text-gray-600 text-center mb-8">Dokumentasi asli hasil cetak Surya Abadi Printing</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {% for g in lp_gallery %}
+          <div class="rounded-xl overflow-hidden border border-gray-100 bg-gray-50 shadow-xs">
+            <div class="aspect-4/3 overflow-hidden">
+              <img src="{{ gallery_view_url(g.image_path) }}?size=thumb" alt="{{ g.title }}" loading="lazy" class="w-full h-full object-cover"/>
+            </div>
+            <div class="p-2.5 text-xs font-semibold text-gray-800 truncate">{{ g.title }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="bg-blue-50 py-14 px-4">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="text-2xl font-bold text-center text-gray-900 mb-10">Proses Pemesanan Mudah &amp; Cepat</h2>
+        <div class="grid md:grid-cols-3 gap-8 text-center">
+          <div>
+            <div class="w-10 h-10 bg-blue-700 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">1</div>
+            <h3 class="font-bold text-gray-900 mb-1">Kirim Spesifikasi / Desain</h3>
+            <p class="text-sm text-gray-600">Kirim file desain (AI, CDR, PDF, PNG) via WhatsApp atau isi form penawaran cepat.</p>
+          </div>
+          <div>
+            <div class="w-10 h-10 bg-blue-700 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">2</div>
+            <h3 class="font-bold text-gray-900 mb-1">Penawaran &amp; Proofing</h3>
+            <p class="text-sm text-gray-600">Tim kami cek kelayakan file dan memberikan harga terbaik sesuai qty &amp; bahan.</p>
+          </div>
+          <div>
+            <div class="w-10 h-10 bg-blue-700 text-white rounded-full flex items-center justify-center font-bold mx-auto mb-3">3</div>
+            <h3 class="font-bold text-gray-900 mb-1">Produksi &amp; Pengiriman</h3>
+            <p class="text-sm text-gray-600">Diproduksi dengan kontrol kualitas ketat dan dikirim tepat waktu ke lokasi Anda.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% if testimonials %}
+    <section class="py-14 px-4 max-w-6xl mx-auto">
+      <h2 class="text-2xl font-bold text-center text-gray-900 mb-8">Kata Klien Kami</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+        {% for t in testimonials %}
+        <div class="bg-white p-6 rounded-xl border border-gray-100 shadow-xs">
+          <div class="text-amber-500 text-sm mb-2">{% for _ in range(t.rating or 5) %}★{% endfor %}</div>
+          <p class="text-sm text-gray-700 italic mb-4">"{{ t.quote }}"</p>
+          <div class="text-sm font-bold text-gray-900">{{ t.client_name }}</div>
+          {% if t.company %}<div class="text-xs text-gray-500">{{ t.company }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if clients %}
+    <section class="py-14 bg-white px-4">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-2xl font-bold text-center text-gray-900 mb-8">Dipercaya Berbagai Brand &amp; Perusahaan</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4">
+          {% for c in clients[:12] %}
+          <div class="bg-gray-50 p-3 rounded-xl border border-gray-100 flex items-center justify-center h-20" title="{{ c.name }}">
+            {% if c.image_path %}
+            <img src="{{ c.image_path }}" alt="{{ c.name }}" class="max-h-11 object-contain" loading="lazy"/>
+            {% else %}
+            <span class="text-xs font-bold text-gray-600 text-center">{{ c.name }}</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+
+  <footer class="bg-blue-900 py-6 px-4 text-center text-xs text-gray-100">
+    <p>{{ s.footer_copyright if s and s.footer_copyright else '© ' ~ current_year ~ ' Surya Abadi Printing. All Rights Reserved.' }}</p>
+    <p class="mt-1">{{ s.address if s and s.address else 'Jalan Duri Selatan 8 No.9, Tambora, Jakarta Barat 11270' }}</p>
+    <p class="mt-2"><a href="/" class="underline text-blue-200">Kunjungi Website Utama</a></p>
+  </footer>
+
+  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2 flex gap-2 z-50 shadow-2xl">
+    <a href="tel:{{ lp_tel }}" onclick="lpTrackClick('tel')" class="flex-1 bg-blue-700 text-white font-bold py-3 px-4 rounded-xl text-center text-sm flex items-center justify-center gap-2">
+      <i class="fa-solid fa-phone"></i> Telepon
+    </a>
+    <a href="https://wa.me/{{ lp_wa }}?text={{ wa_msg }}" target="_blank" rel="noopener noreferrer"
+       onclick="lpTrackClick('wa')"
+       class="flex-1 text-white font-bold py-3 px-4 rounded-xl text-center text-sm flex items-center justify-center gap-2"
+       style="background-color: #15803D;">
+      <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
+    </a>
+  </div>
+  <div class="h-16 md:hidden"></div>
+</div>
+{% endblock %}

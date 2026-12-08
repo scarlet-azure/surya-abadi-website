@@ -1,0 +1,159 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'gallery' %}
+{% block title %}Editor Foto Galeri{% endblock %}
+
+{% block content %}
+
+<style>
+  .preview-container {
+    width: 100%;
+    max-width: 400px;
+    height: 250px !important;
+    max-height: 250px !important;
+    overflow: hidden !important;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  
+  #image-preview {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
+    display: block;
+    margin: 0 auto;
+  }
+
+  /* =================================================================== */
+  /* FIX: MEMAKSA CANVAS & IMAGE DI DALAM SHADOW DOM AGAR RENDER SMOOTH  */
+  /* =================================================================== */
+  #image-editor-container canvas, 
+  #image-editor-container img,
+  #image-editor-container [class*="filerobot"] canvas,
+  #image-editor-container [class*="filerobot"] img {
+    image-rendering: auto !important;
+    image-rendering: high-quality !important;
+  }
+</style>
+
+<div class="mb-3">
+  <a href="{{ url_for('admin_gallery') }}" class="btn btn-sm btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i>Batal & Kembali
+  </a>
+</div>
+
+<div class="card admin-card">
+  <div class="card-header bg-white py-3">
+    <h5 class="card-title mb-0">Studio Sunting Foto</h5>
+    <small class="text-muted">Gunakan panel di bawah untuk mengatur rotasi, kecerahan, kontras, kehangatan warna, atau filter visual.</small>
+  </div>
+  <div class="card-body p-0">
+    
+    <div id="image-editor-container" style="width: 100%; height: 650px;"></div>
+
+    <form id="save-editor-form" action="{{ url_for('admin_gallery_image_editor', id=item.id) }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <input type="hidden" name="edited_image_base64" id="edited-image-base64-input">
+    </form>
+
+  </div>
+</div>
+
+<div class="modal fade" id="confirmSaveModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="confirmSaveModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmSaveModalLabel"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Konfirmasi Perubahan</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-content-body p-3">
+        Apakah Anda yakin ingin menyimpan perubahan visual ini secara permanen ke server? Foto lama akan digantikan dengan versi editan baru ini.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" id="btn-execute-submit" class="btn btn-primary">
+          <span id="btn-text-submit">Ya, Simpan</span>
+          <span id="btn-spinner-submit" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://scaleflex.cloudimg.io/v7/plugins/filerobot-image-editor/latest/filerobot-image-editor.min.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const { FilerobotImageEditor } = window;
+    const container = document.getElementById('image-editor-container');
+    const form = document.getElementById('save-editor-form');
+    const base64Input = document.getElementById('edited-image-base64-input');
+    
+    const confirmModal = new bootstrap.Modal(document.getElementById('confirmSaveModal'));
+    const btnExecuteSubmit = document.getElementById('btn-execute-submit');
+    const btnTextSubmit = document.getElementById('btn-text-submit');
+    const btnSpinnerSubmit = document.getElementById('btn-spinner-submit');
+
+    let isSubmittingForm = false;
+
+    const config = {
+      source: {{ (safe_viewport if safe_viewport else gallery_view_url(item.image_path))|tojson }},
+      loadableCanvas: true,
+      forceToNoCloudimage: true,
+      dontInitCloudimage: true,
+      Theme: {
+        palette: {
+          'bg-primary': '#ffffff',
+          'bg-secondary': '#f4f6f9',
+          'accent-primary': '#0d6efd',
+        },
+      },
+      tabsIds: [
+        FilerobotImageEditor.TABS.FINETUNE,
+        FilerobotImageEditor.TABS.FILTERS,
+        FilerobotImageEditor.TABS.ADJUST,
+      ],
+      defaultTabId: FilerobotImageEditor.TABS.FINETUNE,
+      onSave: (savedImageData, imageDesignState) => {
+        base64Input.value = savedImageData.imageBase64;
+        confirmModal.show();
+      },
+      annotationsCommon: {
+        fill: '#000000',
+      },
+      // FIXED: Menggunakan rasio piksel layar asli monitor untuk meredam interpolasi aliasing kasar
+      savingPixelRatio: window.devicePixelRatio || 1,
+      previewPixelRatio: window.devicePixelRatio || 1,
+    };
+
+    try {
+      const imageEditor = new FilerobotImageEditor(container, config);
+      imageEditor.render();
+      
+      window.addEventListener('beforeunload', (event) => {
+        if (isSubmittingForm) return; 
+        if (imageEditor && typeof imageEditor.isDirty === 'function' && imageEditor.isDirty()) {
+          event.preventDefault();
+          event.returnValue = '';
+        }
+      });
+    } catch (err) {
+      console.error("Filerobot gagal dimuat:", err);
+      container.innerHTML = `<div class="alert alert-danger m-3"><i class="bi bi-exclamation-octagon me-2"></i>Gagal memuat sistem editor gambar.</div>`;
+    }
+
+    btnExecuteSubmit.addEventListener('click', function() {
+      isSubmittingForm = true;
+      btnExecuteSubmit.disabled = true;
+      btnTextSubmit.innerText = "Menyimpan...";
+      btnSpinnerSubmit.classList.remove('d-none');
+      form.submit();
+    });
+  });
+</script>
+{% endblock %}

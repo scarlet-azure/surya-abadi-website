@@ -1,0 +1,251 @@
+{% extends 'layout.html' %}
+
+{% set canon = request.url_root.rstrip('/') ~ '/galeri' %}
+
+{% block head %}
+  <title>Galeri Foto Percetakan Jakarta Barat | Surya Abadi Printing</title>
+  <meta name="description" content="Galeri hasil produksi percetakan Surya Abadi Printing Jakarta Barat. Lihat portofolio cetak sticker vinyl, digital printing, offset printing, brosur, banner, dan packaging."/>
+  <meta name="keywords" content="galeri percetakan jakarta barat, foto hasil cetak jakarta, portofolio percetakan jakarta, contoh hasil cetak sticker, digital printing jakarta barat, surya abadi printing galeri"/>
+  <meta name="robots" content="index, follow"/>
+  <link rel="canonical" href="{{ canon }}"/>
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Galeri Foto Percetakan Jakarta Barat | Surya Abadi Printing"/>
+  <meta property="og:description" content="Portofolio hasil percetakan Surya Abadi Printing — vinyl sticker, digital printing, offset printing, dan packaging."/>
+  <meta property="og:url" content="{{ canon }}"/>
+  <meta property="og:site_name" content="{{ s.company_name if s else 'Surya Abadi Printing' }}"/>
+  {% if s and s.og_image_path %}
+    <meta property="og:image" content="{{ request.host_url.rstrip('/') }}{{ s.og_image_path }}"/>
+  {% else %}
+    <meta property="og:image" content="{{ request.host_url.rstrip('/') }}/static/img/about-printing.jpg"/>
+  {% endif %}
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image"/>
+
+  <!-- CSS Tambahan Khusus Anti-Save Image -->
+  <style>
+    /* Layer transparan pelindung tepat di atas gambar */
+    .protected-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 3; /* Berada di atas gambar, di bawah teks hover */
+        background: rgba(0, 0, 0, 0);
+        cursor: default;
+    }
+
+    /* Mematikan interaksi browser bawaan pada tag img */
+    .prevent-save-img {
+        -webkit-touch-callout: none; /* Matikan menu pop-up tahan lama di iOS */
+        -webkit-user-select: none;   /* Matikan seleksi gambar */
+        -khtml-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        -webkit-user-drag: none;     /* Matikan fitur seret/drag di Chrome/Safari */
+        user-drag: none;
+        pointer-events: none;        /* Klik akan tembus langsung ke protected-overlay */
+    }
+
+    /* Menyesuaikan z-index overlay tulisan hover agar tetap berfungsi */
+    .gallery-overlay {
+        z-index: 4 !important;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+  {% set active_page = 'galeri' %}
+  {% include 'partials/_navbar.html' %}
+
+  <!-- Hero Section -->
+  <main id="main-content">
+  <section class="page-hero">
+    <div class="page-hero-overlay"></div>
+    <div class="container page-hero-content">
+      <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb page-breadcrumb">
+          <li class="breadcrumb-item"><a href="/">Beranda</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Galeri</li>
+        </ol>
+      </nav>
+      <div class="page-hero-tag">Portofolio Kami</div>
+      <h1 class="page-hero-title">Galeri Hasil Percetakan</h1>
+      <p class="page-hero-sub">Lihat koleksi hasil produksi cetak kami — dari vinyl sticker, digital printing, hingga offset printing dan packaging berkualitas.</p>
+    </div>
+  </section>
+
+  <!-- Gallery Section (Alpine.js CSP-safe) -->
+  <section class="section-py" x-data="galleryApp">
+    <div class="container">
+      {% if gallery %}
+        <!-- Filter Buttons -->
+        {% if categories %}
+          <div class="glr-filter mb-5" role="group" aria-label="Filter kategori galeri">
+            <button type="button" class="glr-filter-btn" data-cat="all"
+                    :class="isActiveBtn" :aria-pressed="isPressedBtn" @click="selectCat">Semua</button>
+            {% for cat in categories %}
+              <button type="button" class="glr-filter-btn" data-cat="{{ cat }}"
+                      :class="isActiveBtn" :aria-pressed="isPressedBtn" @click="selectCat">{{ cat }}</button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <!-- Grid Images -->
+        <div class="gallery-grid" id="galleryGrid">
+          {% for g in gallery %}
+            {% set img_url = gallery_view_url(g.image_path) %}
+            {% set crop = parse_crop_coords(g.crop_data) %}
+            <div class="gallery-item secure-image-container"
+                 data-cat="{{ g.category or '' }}"
+                 data-src="{{ img_url }}"
+                 data-title="{{ g.title }}"
+                 data-category="{{ g.category or '' }}"
+                 data-desc="{{ g.description or '' }}"
+                 x-show="isCardVisible"
+                 @click="openLightbox"
+                 @keydown.enter.prevent="openLightbox"
+                 @keydown.space.prevent="openLightbox"
+                 @contextmenu.prevent
+                 @dragstart.prevent
+                 role="button"
+                 tabindex="0"
+                 aria-label="Lihat detail foto {{ g.title }}"
+                 style="overflow: hidden; position: relative; width: 100%; aspect-ratio: 4 / 3;">
+              
+              <!-- ELEMEN PROTEKSI: Layer transparan pembungkus utama -->
+              <div class="protected-overlay"></div>
+
+              {% if crop %}
+                <div style="width: calc(100% * (100 / {{ crop.w }})); height: calc(100% * (100 / {{ crop.h }})); position: absolute; top: calc(-1% * {{ crop.y }} * (100 / {{ crop.h }})); left: calc(-1% * {{ crop.x }} * (100 / {{ crop.w }}));">
+                  <img src="{{ img_url }}?size=thumb" alt="{{ g.title }} - Percetakan Jakarta Barat" loading="lazy" class="prevent-save-img" style="width: 100%; height: 100%; object-fit: cover; display: block;" />
+                </div>
+              {% else %}
+                <img src="{{ img_url }}?size=thumb" alt="{{ g.title }} - Percetakan Jakarta Barat" loading="lazy" class="prevent-save-img" style="width: 100%; height: 100%; object-fit: cover; display: block;"/>
+              {% endif %}
+              
+              <div class="gallery-overlay">
+                <span class="gallery-title">{{ g.title }}</span>
+                {% if g.category %}<span class="gallery-cat">{{ g.category }}</span>{% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-5">
+          <i class="bi bi-images fs-1 text-muted mb-3 d-block"></i>
+          <h4 class="text-muted">Galeri sedang dipersiapkan</h4>
+          <p class="text-muted">Foto-foto hasil produksi kami akan segera ditampilkan di sini.</p>
+          <a href="/#kontak" class="btn btn-hero-primary mt-2">Hubungi Kami</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="section-py lyr-cta-section">
+    <div class="lyr-cta-overlay"></div>
+    <div class="container text-center position-relative" style="z-index: 2;">
+      <div class="section-tag mx-auto mb-3" style="background: rgba(255,215,0,.15); color: var(--gold); border: 1px solid rgba(255,215,0,.3);">Mulai Cetak Sekarang</div>
+      <h2 class="section-title text-white mb-3">Tertarik dengan Hasil Cetak Kami?</h2>
+      <p class="section-subtitle text-white mb-4" style="opacity: .85;">Hubungi kami untuk konsultasi gratis dan penawaran terbaik sesuai kebutuhan percetakan Anda.</p>
+      <div class="d-flex flex-wrap gap-3 justify-content-center">
+        {% if s and s.whatsapp %}
+          <a href="https://wa.me/{{ s.whatsapp }}?text=Halo%20Surya%20Abadi%2C%20saya%20tertarik%20dengan%20layanan%20percetakan%20Anda" target="_blank" rel="noopener noreferrer" class="btn btn-hero-primary">
+            <i class="bi bi-whatsapp me-2"></i>Chat WhatsApp
+          </a>
+        {% endif %}
+        <a href="/layanan" class="btn btn-hero-outline">Lihat Layanan Kami</a>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <!-- Gallery Lightbox Modal -->
+  <div class="modal fade" id="galleryLightboxModal" tabindex="-1" aria-labelledby="lightboxTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content border-0 rounded-4 overflow-hidden">
+        <div class="modal-header border-0 pb-2">
+          <div>
+            <h2 class="modal-title h5 fw-bold mb-0" id="lightboxTitle"></h2>
+            <span class="badge bg-primary-subtle text-primary mt-1 d-none" id="lightboxCategory"></span>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body pt-0">
+          <div class="position-relative rounded-3 overflow-hidden bg-light text-center secure-image-container">
+            <div class="protected-overlay"></div>
+            <img id="lightboxImg" src="" alt="" class="img-fluid prevent-save-img" style="max-height: 70vh; object-fit: contain;"/>
+          </div>
+          <p id="lightboxDesc" class="text-muted small mt-3 mb-0 d-none"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% include 'partials/_footer.html' %}
+
+  <!-- Alpine.js Gallery Controller (CSP-Safe) -->
+  <script>
+    document.addEventListener('alpine:init', () => {
+      Alpine.data('galleryApp', () => ({
+        activeCat: 'all',
+        modal: null,
+        init() {
+          const modalEl = document.getElementById('galleryLightboxModal');
+          if (modalEl && typeof bootstrap !== 'undefined') {
+            this.modal = new bootstrap.Modal(modalEl);
+          }
+          const lbBox = modalEl ? modalEl.querySelector('.secure-image-container') : null;
+          if (lbBox) {
+            lbBox.addEventListener('contextmenu', e => e.preventDefault());
+            lbBox.addEventListener('dragstart', e => e.preventDefault());
+          }
+        },
+        selectCat() {
+          this.activeCat = this.$el.dataset.cat || 'all';
+        },
+        isActiveBtn() {
+          return (this.$el.dataset.cat || 'all') === this.activeCat ? 'active' : '';
+        },
+        isPressedBtn() {
+          return (this.$el.dataset.cat || 'all') === this.activeCat ? 'true' : 'false';
+        },
+        isCardVisible() {
+          return this.activeCat === 'all' || (this.$el.dataset.cat || '') === this.activeCat;
+        },
+        openLightbox() {
+          if (!this.modal) return;
+          const d = this.$el.dataset;
+          const lbTitle = document.getElementById('lightboxTitle');
+          const lbCat = document.getElementById('lightboxCategory');
+          const lbImg = document.getElementById('lightboxImg');
+          const lbDesc = document.getElementById('lightboxDesc');
+
+          lbTitle.textContent = d.title || '';
+          lbImg.src = d.src || '';
+          lbImg.alt = d.title || 'Hasil cetakan Surya Abadi Printing';
+
+          if (d.category) {
+            lbCat.textContent = d.category;
+            lbCat.classList.remove('d-none');
+          } else {
+            lbCat.classList.add('d-none');
+          }
+          if (d.desc) {
+            lbDesc.textContent = d.desc;
+            lbDesc.classList.remove('d-none');
+          } else {
+            lbDesc.classList.add('d-none');
+          }
+          this.modal.show();
+        }
+      }));
+    });
+  </script>
+{% endblock %}

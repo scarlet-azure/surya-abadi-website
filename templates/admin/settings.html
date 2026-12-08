@@ -1,0 +1,232 @@
+{% extends 'admin/layout.html' %}
+{% set active_menu = 'settings' %}
+{% block title %}Pengaturan Umum{% endblock %}
+
+{% block content %}
+<form action="/admin/settings" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+
+  <ul class="nav nav-tabs admin-tabs mb-4" id="settingsTabs" role="tablist">
+    <li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-umum">Umum</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-about">Tentang</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-vm">Visi &amp; Misi</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-kontak">Kontak</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-footer">Footer</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-seo">SEO</a></li>
+    <li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-sosial">Sosial</a></li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- UMUM -->
+    <div class="tab-pane fade show active" id="tab-umum">
+      <div class="admin-card">
+        <div class="admin-card-hdr"><h6 class="mb-0">Informasi Perusahaan</h6></div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Nama Perusahaan <span class="text-danger">*</span></label>
+              <input type="text" name="company_name" class="form-control" value="{{ s.company_name or '' }}" required/>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Alt Text Logo</label>
+              <input type="text" name="logo_alt" class="form-control" value="{{ s.logo_alt or '' }}" placeholder="e.g. Logo Surya Abadi Printing"/>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Tagline / Slogan</label>
+              <textarea name="tagline" class="form-control" rows="2">{{ s.tagline or '' }}</textarea>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Logo Perusahaan</label>
+              {% if s.logo_path %}
+              <div class="mb-2 d-flex align-items-center gap-3">
+                <img src="{{ s.logo_path }}" alt="Logo" class="img-preview"/>
+                <div>
+                  <small class="text-muted d-block mb-1">Logo saat ini</small>
+                  <button type="submit"
+                          formaction="{{ url_for('admin_delete_logo') }}"
+                          formmethod="POST"
+                          formenctype="application/x-www-form-urlencoded"
+                          class="btn btn-sm btn-outline-danger"
+                          onclick="return confirm('Hapus logo? Navbar akan kembali ke ikon printer default.')">
+                    <i class="bi bi-trash me-1"></i>Hapus Logo
+                  </button>
+                </div>
+              </div>
+              {% else %}
+              <div class="mb-2 d-flex align-items-center gap-2 p-2 rounded border bg-light">
+                <i class="bi bi-printer-fill text-primary fs-4"></i>
+                <small class="text-muted">Logo kosong — navbar menggunakan ikon printer default</small>
+              </div>
+              {% endif %}
+              <input type="file" name="logo_file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"/>
+              <small class="text-muted">JPG/PNG/WEBP/GIF, maks 5MB</small>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Company Profile (PDF untuk B2B)</label>
+              {% if s.company_profile_path %}
+              <div class="mb-2 d-flex align-items-center justify-content-between gap-2 p-2 rounded border bg-light">
+                <a href="{{ s.company_profile_path }}" target="_blank" rel="noopener noreferrer" class="small fw-semibold">
+                  <i class="bi bi-file-earmark-pdf-fill text-danger me-1"></i>Lihat PDF Saat Ini
+                </a>
+                <button type="submit"
+                        formaction="{{ url_for('admin_delete_company_profile') }}"
+                        formmethod="POST"
+                        formenctype="application/x-www-form-urlencoded"
+                        class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Hapus file Company Profile PDF?')">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+              {% endif %}
+              <input type="file" name="company_profile_file" class="form-control" accept="application/pdf,.pdf"/>
+              <small class="text-muted">Format PDF valid, maks 15MB (otomatis tampil di Homepage &amp; Layanan)</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TENTANG -->
+    <div class="tab-pane fade" id="tab-about">
+      <div class="admin-card">
+        <div class="admin-card-hdr"><h6 class="mb-0">Konten Tentang Kami</h6></div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Judul Tentang Kami</label><input type="text" name="about_title" class="form-control" value="{{ s.about_title or '' }}"/></div>
+            <div class="col-12"><label class="form-label">Deskripsi 1</label><textarea name="about_desc1" class="form-control" rows="4">{{ s.about_desc1 or '' }}</textarea></div>
+            <div class="col-12"><label class="form-label">Deskripsi 2</label><textarea name="about_desc2" class="form-control" rows="4">{{ s.about_desc2 or '' }}</textarea></div>
+            <div class="col-12"><label class="form-label">Judul Bagian Partner</label><input type="text" name="partner_title" class="form-control" value="{{ s.partner_title or '' }}"/></div>
+            <div class="col-12"><label class="form-label">Deskripsi Partner</label><textarea name="partner_desc" class="form-control" rows="4">{{ s.partner_desc or '' }}</textarea></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISI MISI -->
+    <div class="tab-pane fade" id="tab-vm">
+      <div class="admin-card">
+        <div class="admin-card-hdr"><h6 class="mb-0">Visi dan Misi</h6></div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Teks Visi</label><textarea name="visi" class="form-control" rows="3">{{ s.visi or '' }}</textarea></div>
+            <div class="col-12">
+              <label class="form-label">Teks Misi</label>
+              <small class="text-muted d-block mb-1">Satu poin per baris — setiap baris menjadi satu nomor daftar.</small>
+              <textarea name="misi" class="form-control" rows="6">{{ s.misi or '' }}</textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KONTAK -->
+    <div class="tab-pane fade" id="tab-kontak">
+      <div class="admin-card">
+        <div class="admin-card-hdr"><h6 class="mb-0">Informasi Kontak</h6></div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Telepon 1</label><input type="text" name="phone1" class="form-control" value="{{ s.phone1 or '' }}" placeholder="08x xxxx xxxx"/></div>
+            <div class="col-md-6"><label class="form-label">Telepon 2</label><input type="text" name="phone2" class="form-control" value="{{ s.phone2 or '' }}" placeholder="08x xxxx xxxx"/></div>
+            <div class="col-12"><label class="form-label">Alamat Lengkap</label><textarea name="address" class="form-control" rows="2">{{ s.address or '' }}</textarea></div>
+            <div class="col-md-6"><label class="form-label">Email Utama</label><input type="email" name="email1" class="form-control" value="{{ s.email1 or '' }}"/></div>
+            <div class="col-md-6"><label class="form-label">Email Alternatif</label><input type="email" name="email2" class="form-control" value="{{ s.email2 or '' }}"/></div>
+            <div class="col-md-6">
+              <label class="form-label">Nomor WhatsApp</label>
+              <input type="text" name="whatsapp" class="form-control" value="{{ s.whatsapp or '' }}" placeholder="628xxxxxxxxxx"/>
+              <small class="text-muted">Format internasional tanpa + (contoh: 6281118134900)</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="tab-pane fade" id="tab-footer">
+      <div class="admin-card">
+        <div class="admin-card-hdr"><h6 class="mb-0">Konten Footer</h6></div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-12"><label class="form-label">Deskripsi Footer</label><textarea name="footer_desc" class="form-control" rows="3">{{ s.footer_desc or '' }}</textarea></div>
+            <div class="col-12"><label class="form-label">Teks Copyright</label><input type="text" name="footer_copyright" class="form-control" value="{{ s.footer_copyright or '' }}"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO -->
+    <div class="tab-pane fade" id="tab-seo" x-data="seoMetaCounter" data-title-len="{{ (s.seo_title or '')|length }}" data-desc-len="{{ (s.seo_description or '')|length }}">
+      <div class="admin-card">
+        <div class="admin-card-hdr"><h6 class="mb-0">SEO &amp; Meta Tags</h6></div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Meta Title <span class="text-muted">(ideal maks 60 karakter)</span></label>
+              <input type="text" name="seo_title" id="seoTitle" class="form-control" value="{{ s.seo_title or '' }}" maxlength="200" @input="updateTitle"/>
+              <small :class="titleClass">Karakter: <span x-text="titleLen">{{ (s.seo_title or '')|length }}</span> / 60</small>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Meta Description <span class="text-muted">(ideal maks 160 karakter)</span></label>
+              <textarea name="seo_description" id="seoDesc" class="form-control" rows="3" maxlength="500" @input="updateDesc">{{ s.seo_description or '' }}</textarea>
+              <small :class="descClass">Karakter: <span x-text="descLen">{{ (s.seo_description or '')|length }}</span> / 160</small>
+            </div>
+            <div class="col-12"><label class="form-label">Keywords <span class="text-muted">(pisahkan koma)</span></label><textarea name="seo_keywords" class="form-control" rows="2">{{ s.seo_keywords or '' }}</textarea></div>
+            <div class="col-md-6">
+              <label class="form-label">OG Image (Social Share)</label>
+              {% if s.og_image_path %}<div class="mb-2"><img src="{{ s.og_image_path }}" alt="OG" class="img-preview"/></div>{% endif %}
+              <input type="file" name="og_image_file" class="form-control" accept="image/png,image/jpeg,image/webp,image/gif"/>
+              <small class="text-muted">Disarankan 1200×630px</small>
+            </div>
+            <div class="col-md-6"><label class="form-label">Google Analytics ID</label><input type="text" name="ga_id" class="form-control" value="{{ s.ga_id or '' }}" placeholder="G-XXXXXXXXXX"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOSIAL MEDIA -->
+    <div class="tab-pane fade" id="tab-sosial">
+      <div class="admin-card">
+        <div class="admin-card-hdr"><h6 class="mb-0">Media Sosial &amp; Google Maps</h6></div>
+        <div class="admin-card-body">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label"><i class="bi bi-facebook me-1 text-primary"></i>Facebook URL</label><input type="url" name="facebook_url" class="form-control" value="{{ s.facebook_url or '' }}" placeholder="https://facebook.com/..."/></div>
+            <div class="col-md-6"><label class="form-label"><i class="bi bi-instagram me-1 text-danger"></i>Instagram URL</label><input type="url" name="instagram_url" class="form-control" value="{{ s.instagram_url or '' }}" placeholder="https://instagram.com/..."/></div>
+            <div class="col-12">
+              <label class="form-label"><i class="bi bi-geo-alt-fill me-1 text-success"></i>Google Maps Embed URL</label>
+              <textarea name="maps_embed_url" class="form-control" rows="3" placeholder="https://www.google.com/maps/embed?pb=...">{{ s.maps_embed_url or '' }}</textarea>
+              <small class="text-muted">
+                <strong>Cara mendapatkan URL embed:</strong> Buka <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer">Google Maps</a> → cari lokasi → klik <strong>Bagikan</strong> → tab <strong>Sematkan peta</strong> → klik <em>Salin HTML</em> → ambil hanya bagian URL di dalam <code>src="..."</code>. URL harus dimulai dengan <code>https://www.google.com/maps/embed?pb=</code>
+              </small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /tab-content -->
+
+  <div class="d-flex gap-2 mt-3">
+    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-2"></i>Simpan Pengaturan</button>
+    <a href="/admin/dashboard" class="btn btn-outline-secondary">Batal</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('seoMetaCounter', () => ({
+      titleLen: 0,
+      descLen: 0,
+      init() {
+        this.titleLen = parseInt(this.$el.dataset.titleLen || '0', 10);
+        this.descLen = parseInt(this.$el.dataset.descLen || '0', 10);
+      },
+      updateTitle(e) { this.titleLen = e.target.value.length; },
+      updateDesc(e) { this.descLen = e.target.value.length; },
+      get titleClass() { return this.titleLen > 60 ? 'text-warning fw-semibold' : 'text-muted'; },
+      get descClass() { return this.descLen > 160 ? 'text-warning fw-semibold' : 'text-muted'; },
+    }));
+  });
+</script>
+{% endblock %}

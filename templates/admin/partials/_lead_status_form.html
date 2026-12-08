@@ -1,0 +1,23 @@
+{% set badge_map = {'baru': 'bg-danger', 'followup': 'bg-warning text-dark', 'penawaran': 'bg-info text-dark', 'deal': 'bg-success', 'batal': 'bg-secondary'} %}
+<form action="{{ url_for('admin_lead_update', id=ld.id) }}"
+      method="post"
+      hx-post="{{ url_for('admin_lead_update', id=ld.id) }}"
+      hx-swap="outerHTML"
+      class="d-flex flex-column gap-2">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+  <div class="d-flex align-items-center gap-2">
+    <span class="badge {{ badge_map.get(ld.status, 'bg-secondary') }}">{{ ld.status|upper }}</span>
+    <select name="status" class="form-select form-select-sm" aria-label="Status lead #{{ ld.id }}">
+      {% for st in ['baru', 'followup', 'penawaran', 'deal', 'batal'] %}
+      <option value="{{ st }}" {{ 'selected' if ld.status == st }}>{{ st|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <input type="text" name="notes" class="form-control form-control-sm" value="{{ ld.notes or '' }}" placeholder="Catatan sales..."/>
+  <div class="d-flex align-items-center gap-2">
+    <button type="submit" class="btn btn-sm btn-outline-primary flex-grow-1">Simpan</button>
+    {% if saved %}
+    <span class="text-success small fw-semibold"><i class="bi bi-check-circle-fill"></i> Tersimpan</span>
+    {% endif %}
+  </div>
+</form>

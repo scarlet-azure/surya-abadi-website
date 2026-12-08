@@ -1,0 +1,200 @@
+{% extends 'layout.html' %}
+{% set canon = request.url_root.rstrip('/') ~ '/minta-penawaran' %}
+
+{% block head %}
+<title>Minta Penawaran Harga Percetakan (RFQ) | Surya Abadi Printing</title>
+<meta name="description" content="Kirim spesifikasi cetak Anda (Vinyl Static, Sticker, Digital Printing, Offset, Packaging) untuk mendapatkan estimasi harga terbaik dari Surya Abadi Printing Jakarta Barat."/>
+<meta name="robots" content="index, follow"/>
+<link rel="canonical" href="{{ canon }}"/>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endblock %}
+
+{% block body %}
+{% set active_page = 'rfq' %}
+{% include 'partials/_navbar.html' %}
+
+<main id="main-content">
+<section class="page-hero">
+  <div class="page-hero-overlay"></div>
+  <div class="container page-hero-content">
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb page-breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Beranda</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Minta Penawaran</li>
+      </ol>
+    </nav>
+    <div class="page-hero-tag">Request for Quotation (RFQ)</div>
+    <h1 class="page-hero-title">Minta Penawaran Harga Cepat</h1>
+    <p class="page-hero-sub">Isi spesifikasi kebutuhan cetak Anda di bawah ini. Tim kami akan merespons dengan kalkulasi harga terbaik dan jadwal produksi.</p>
+  </div>
+</section>
+
+<section class="section-py bg-light-site">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div id="rfqAlert" class="mb-4" style="display: none;"></div>
+        <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5">
+          <h2 class="h4 fw-bold mb-1"><i class="bi bi-calculator-fill text-primary me-2"></i>Formulir Spesifikasi Cetak</h2>
+          <p class="text-muted small mb-4">Kolom bertanda <span class="text-danger">*</span> wajib diisi.</p>
+
+          <form id="rfqForm">
+            <div style="display: none !important; visibility: hidden !important;" aria-hidden="true">
+              <label for="rfqWebsite">Website URL</label>
+              <input type="text" id="rfqWebsite" name="website_url" tabindex="-1" autocomplete="off"/>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="rfqNama" class="form-label fw-semibold small">Nama Lengkap <span class="text-danger">*</span></label>
+                <input type="text" id="rfqNama" name="nama" class="form-control" maxlength="120" required placeholder="Contoh: Budi Santoso"/>
+              </div>
+              <div class="col-md-6">
+                <label for="rfqPerusahaan" class="form-label fw-semibold small">Nama Perusahaan / Brand</label>
+                <input type="text" id="rfqPerusahaan" name="perusahaan" class="form-control" maxlength="200" placeholder="Opsional (misal: PT Contoh Makmur)"/>
+              </div>
+              <div class="col-md-6">
+                <label for="rfqTelepon" class="form-label fw-semibold small">No. WhatsApp / Telepon <span class="text-danger">*</span></label>
+                <input type="tel" id="rfqTelepon" name="telepon" class="form-control" maxlength="50" required placeholder="Contoh: 0812xxxxxxxx"/>
+              </div>
+              <div class="col-md-6">
+                <label for="rfqEmail" class="form-label fw-semibold small">Alamat Email</label>
+                <input type="email" id="rfqEmail" name="email" class="form-control" maxlength="200" placeholder="Opsional (untuk kirim penawaran PDF)"/>
+              </div>
+
+              <div class="col-12"><hr class="my-2"/></div>
+
+              <div class="col-md-6">
+                <label for="rfqProduk" class="form-label fw-semibold small">Jenis Layanan / Produk <span class="text-danger">*</span></label>
+                <select id="rfqProduk" name="produk" class="form-select" required>
+                  <option value="">-- Pilih Jenis Cetak --</option>
+                  <option value="Sablon Vinyl Static Cling (Tanpa Lem)">Sablon Vinyl Static Cling (Tanpa Lem)</option>
+                  <option value="Stiker Vinyl / Chromo / Transparan">Stiker Vinyl / Chromo / Transparan</option>
+                  <option value="Digital Printing (Brosur, Flyer, Banner)">Digital Printing (Brosur, Flyer, Banner)</option>
+                  <option value="Offset Printing (Skala Besar / Katalog)">Offset Printing (Skala Besar / Katalog)</option>
+                  <option value="Packaging Kertas / Dus Custom">Packaging Kertas / Dus Custom</option>
+                  <option value="Packaging Mika (PVC / PET / PP)">Packaging Mika (PVC / PET / PP)</option>
+                  <option value="Lainnya / Custom">Lainnya / Custom</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="rfqQty" class="form-label fw-semibold small">Perkiraan Jumlah (Qty) <span class="text-danger">*</span></label>
+                <select id="rfqQty" name="qty" class="form-select" required>
+                  <option value="">-- Pilih Estimasi Qty --</option>
+                  <option value="< 500 pcs">&lt; 500 pcs</option>
+                  <option value="500 – 2.000 pcs">500 – 2.000 pcs</option>
+                  <option value="2.000 – 10.000 pcs">2.000 – 10.000 pcs</option>
+                  <option value="10.000 – 50.000 pcs">10.000 – 50.000 pcs</option>
+                  <option value="> 50.000 pcs (Partai Besar / Kontrak)">&gt; 50.000 pcs (Partai Besar / Kontrak)</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label for="rfqBahan" class="form-label fw-semibold small">Bahan / Material (jika tahu)</label>
+                <input type="text" id="rfqBahan" name="bahan" class="form-control" maxlength="200" placeholder="Contoh: Vinyl Static 150gsm, Art Paper 260gsm, Mika PVC"/>
+              </div>
+              <div class="col-md-6">
+                <label for="rfqUkuran" class="form-label fw-semibold small">Ukuran (P x L)</label>
+                <input type="text" id="rfqUkuran" name="ukuran" class="form-control" maxlength="120" placeholder="Contoh: 10 x 5 cm atau A4"/>
+              </div>
+              <div class="col-md-8">
+                <span class="form-label fw-semibold small d-block">Finishing yang Dibutuhkan</span>
+                <div class="d-flex flex-wrap gap-3 pt-1">
+                  {% for fin in ['Cutting / Kiss-Cut', 'Pond / Die-Cut', 'Hot Stamping', 'Emboss', 'Laminating Doff/Glossy'] %}
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="finishing" value="{{ fin }}" id="fin{{ loop.index }}"/>
+                    <label class="form-check-label small" for="fin{{ loop.index }}">{{ fin }}</label>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label for="rfqDeadline" class="form-label fw-semibold small">Target Deadline</label>
+                <input type="text" id="rfqDeadline" name="deadline" class="form-control" maxlength="100" placeholder="Contoh: 1 minggu / Urgent"/>
+              </div>
+              <div class="col-12">
+                <label for="rfqPesan" class="form-label fw-semibold small">Catatan Tambahan / Detail Desain</label>
+                <textarea id="rfqPesan" name="pesan" class="form-control" rows="4" maxlength="4000" placeholder="Misal: jumlah warna, sudah ada file AI/CDR/PDF, alamat pengiriman, dll."></textarea>
+              </div>
+            </div>
+
+            <div class="row mt-4 pt-3 border-top align-items-center g-3">
+              <div class="col-md-6">
+                <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light" data-action="rfq"></div>
+              </div>
+              <div class="col-md-6 text-md-end">
+                <button type="submit" id="btnRfqSubmit" class="btn btn-primary px-4 py-2 fw-bold rounded-pill">
+                  <i class="bi bi-send-fill me-2"></i>Kirim Permintaan Penawaran
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+{% include 'partials/_footer.html' %}
+
+<script>
+document.getElementById('rfqForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const form = this;
+  const btn = document.getElementById('btnRfqSubmit');
+  const box = document.getElementById('rfqAlert');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Mengirim...';
+
+  fetch('/minta-penawaran', { method: 'POST', body: new FormData(form) })
+    .then(r => r.json().then(data => ({ status: r.status, body: data })))
+    .then(res => {
+      box.textContent = '';
+      const alertDiv = document.createElement('div');
+      alertDiv.className = 'alert ' + (res.status === 200 ? 'alert-success' : 'alert-danger') + ' rounded-4 p-4';
+      alertDiv.setAttribute('role', 'alert');
+
+      const p = document.createElement('p');
+      p.className = 'mb-0 fw-semibold';
+      p.textContent = res.body.message || 'Terjadi kesalahan.';
+      alertDiv.appendChild(p);
+
+      if (res.status === 200 && res.body.whatsapp_url) {
+        const waBtn = document.createElement('a');
+        waBtn.href = res.body.whatsapp_url;
+        waBtn.target = '_blank';
+        waBtn.rel = 'noopener noreferrer';
+        waBtn.className = 'btn btn-wa-main mt-3';
+        waBtn.innerHTML = '<i class="bi bi-whatsapp me-2"></i>Lanjutkan Chat WhatsApp (Spesifikasi Terisi Otomatis)';
+        alertDiv.appendChild(waBtn);
+        form.reset();
+        if (typeof gtag === 'function') {
+          gtag('event', 'rfq_submit', { event_category: 'conversion' });
+        }
+      }
+
+      box.appendChild(alertDiv);
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (typeof turnstile !== 'undefined') {
+        turnstile.reset();
+      }
+    })
+    .catch(() => {
+      box.textContent = '';
+      const errDiv = document.createElement('div');
+      errDiv.className = 'alert alert-danger rounded-4';
+      errDiv.textContent = 'Gagal terhubung ke server. Silakan coba lagi atau hubungi kami via WhatsApp.';
+      box.appendChild(errDiv);
+      box.style.display = 'block';
+      if (typeof turnstile !== 'undefined') {
+        turnstile.reset();
+      }
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Kirim Permintaan Penawaran';
+    });
+});
+</script>
+{% endblock %}

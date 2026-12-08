@@ -1,0 +1,32 @@
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top" id="mainNavbar">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      {% if s and s.logo_path %}
+        <img src="{{ s.logo_path }}" alt="{{ s.logo_alt or s.company_name }}" height="44" class="brand-logo brand-header"/>
+      {% else %}
+        <div class="brand-icon-wrap"><i class="bi bi-printer-fill"></i></div>
+      {% endif %}
+      <div class="brand-name-block">
+        <span class="brand-name">SURYA ABADI</span>
+        <span class="brand-sub">PRINTING</span>
+      </div>
+    </a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Buka menu navigasi">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+        <li class="nav-item"><a class="nav-link" href="/#tentang">Tentang Kami</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active-page' if active_page == 'layanan' }}" href="/layanan">Layanan</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#kenapa-kami">Keunggulan</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active-page' if active_page == 'galeri' }}" href="/galeri">Galeri</a></li>
+        <li class="nav-item"><a class="nav-link" href="/#klien">Klien</a></li>
+        <li class="nav-item"><a class="nav-link {{ 'active-page' if active_page == 'rfq' }}" href="/minta-penawaran">Penawaran</a></li>
+        <li class="nav-item ms-lg-2">
+          <a class="btn btn-cta-nav" href="{{ '#kontak' if active_page == 'home' else '/#kontak' }}"><i class="bi bi-telephone-fill me-1"></i>Hubungi Kami</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
